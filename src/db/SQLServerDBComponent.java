@@ -19,7 +19,6 @@ public class SQLServerDBComponent implements DBComponent {
     @Override
     public void conectar() {
         try {
-            // Cadena de conexión para SQL Server
             String url = "jdbc:sqlserver://localhost:1433;"
            + "databaseName=Instagram;"
            + "encrypt=true;"

@@ -39,7 +39,7 @@ public class QueryManager {
     }
  /**
      * Obtiene una consulta SQL por su nombre clave.
-     * @param nombreQuery El nombre de la consulta (ej. "insertar_usuario")
+     * @param nombreQuery El nombre de la consulta 
      * @return El string con el SQL, o null si no existe.
      */  
     public String getQuery(String nombreQuery) {
