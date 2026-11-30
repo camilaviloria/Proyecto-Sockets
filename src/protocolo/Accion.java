@@ -1,0 +1,12 @@
+package protocolo;
+
+public enum Accion {
+    REGISTRAR_USUARIO,
+    OBTENER_USUARIO,
+    CREAR_PUBLICACION,
+    OBTENER_PUBLICACION,
+    DAR_LIKE,
+    CONTAR_LIKES,
+    COMENTAR_PUBLICACION,
+    ENVIAR_MENSAJE
+}
