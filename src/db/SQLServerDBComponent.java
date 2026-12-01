@@ -137,4 +137,10 @@ public class SQLServerDBComponent implements DBComponent {
         }
         return listaResultados;
     }
+
+    @Override
+    public boolean eliminar(String queryKey, Map<String, Object> params) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'eliminar'");
+    }
 }

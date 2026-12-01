@@ -3,7 +3,9 @@ import db.DBComponent;
 import modelo.Contador;
 import modelo.Publicacion;
 import modelo.Usuario;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RedSocialService {
@@ -50,6 +52,14 @@ public class RedSocialService {
         }
     }
 
+    public Usuario login(String username, String password) {
+        System.out.println("\n--- INICIANDO CONSULTA: LOGIN DE USUARIO ---");
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("username", username);
+        params.put("password_hash", password);
+        return db.buscarUno("login_usuario", params, Usuario.class);
+    }
+
     public Usuario obtenerUsuario(String username) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("username", username);
@@ -87,6 +97,37 @@ public class RedSocialService {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("id", publicacionId);
         return db.buscarUno("obtener_publicacion_por_id", params, Publicacion.class);
+    }
+
+    public List<Publicacion> obtenerFeed(int limite, int offset) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("limite", limite);
+        params.put("offset", offset);
+        return db.buscarTodos("obtener_feed", params, Publicacion.class);
+    }
+
+    public void eliminarPublicacion(int publicacionId, int usuarioId) {
+        System.out.println("\n--- INICIANDO TRANSACCION: ELIMINAR PUBLICACION ---");
+        db.beginTransaction();
+
+        try {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("id", publicacionId);
+            params.put("usuario_id", usuarioId);
+
+            boolean exito = db.eliminar("eliminar_publicacion", params);
+
+            if (!exito) {
+                throw new Exception("No se pudo eliminar la publicacion.");
+            }
+
+            db.commit();
+            System.out.println("Transaccion EXITOSA: Publicacion eliminada.");
+
+        } catch (Exception e) {
+            db.rollback();
+            System.err.println("Error al eliminar publicacion (ROLLBACK): " + e.getMessage());
+        }
     }
 
     public void darLike(int usuarioId, int publicacionId) {
@@ -168,5 +209,29 @@ public class RedSocialService {
             db.rollback();
             System.err.println("Error al enviar mensaje (ROLLBACK): " + e.getMessage());
         }
+    }
+
+    public Map<String, Object> obtenerEstadisticasPost(int publicacionId, int usuarioId) {
+        System.out.println("\n--- INICIANDO CONSULTA: ESTADISTICAS DE PUBLICACION ---");
+        Map<String, Object> paramsUsuario = new LinkedHashMap<>();
+        paramsUsuario.put("id", usuarioId);
+        Usuario solicitante = db.buscarUno("obtener_usuario_por_id", paramsUsuario, Usuario.class);
+
+        if (solicitante == null || solicitante.getTipoUsuarioId() != 2) {
+            System.err.println("Acceso denegado: el usuario no tiene rol de Creador/Empresa.");
+            return null;
+        }
+
+        int likes = contarLikes(publicacionId);
+
+        Map<String, Object> paramsPub = new LinkedHashMap<>();
+        paramsPub.put("publicacion_id", publicacionId);
+        Contador totalComentarios = db.buscarUno("contar_comentarios_publicacion", paramsPub, Contador.class);
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("publicacion_id", publicacionId);
+        stats.put("total_likes", likes);
+        stats.put("total_comentarios", totalComentarios != null ? totalComentarios.getTotal() : 0);
+        return stats;
     }
 }

@@ -6,6 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import modelo.Publicacion;
 import modelo.Usuario;
 import protocolo.Request;
@@ -46,6 +48,17 @@ public class RequestHandler {
                     return gson.toJson(Response.ok("Registro procesado para " + username, null));
                 }
 
+                case LOGIN: {
+                    String username = data.get("username").getAsString();
+                    String password = data.get("password").getAsString();
+
+                    Usuario usuario = service.login(username, password);
+                    if (usuario == null) {
+                        return gson.toJson(Response.error("Usuario o contrasena incorrectos."));
+                    }
+                    return gson.toJson(Response.ok("Login exitoso", usuario));
+                }
+
                 case OBTENER_USUARIO: {
                     String username = data.get("username").getAsString();
                     Usuario usuario = service.obtenerUsuario(username);
@@ -73,6 +86,22 @@ public class RequestHandler {
                         return gson.toJson(Response.error("Publicacion no encontrada con ID: " + id));
                     }
                     return gson.toJson(Response.ok(pub));
+                }
+
+                case OBTENER_FEED: {
+                    int limite = data.has("limite") ? data.get("limite").getAsInt() : 10;
+                    int offset = data.has("offset") ? data.get("offset").getAsInt() : 0;
+
+                    List<Publicacion> feed = service.obtenerFeed(limite, offset);
+                    return gson.toJson(Response.ok(feed));
+                }
+
+                case ELIMINAR_PUBLICACION: {
+                    int publicacionId = data.get("publicacion_id").getAsInt();
+                    int usuarioId = data.get("usuario_id").getAsInt();
+
+                    service.eliminarPublicacion(publicacionId, usuarioId);
+                    return gson.toJson(Response.ok("Publicacion eliminada.", null));
                 }
 
                 case DAR_LIKE: {
@@ -105,6 +134,17 @@ public class RequestHandler {
 
                     service.enviarMensaje(emisorId, receptorId, contenido);
                     return gson.toJson(Response.ok("Mensaje enviado.", null));
+                }
+
+                case VER_ESTADISTICAS_POST: {
+                    int publicacionId = data.get("publicacion_id").getAsInt();
+                    int usuarioId = data.get("usuario_id").getAsInt();
+
+                    Map<String, Object> stats = service.obtenerEstadisticasPost(publicacionId, usuarioId);
+                    if (stats == null) {
+                        return gson.toJson(Response.error("Acceso denegado o sin permisos para ver estadisticas."));
+                    }
+                    return gson.toJson(Response.ok(stats));
                 }
 
                 default:
