@@ -138,9 +138,21 @@ public class SQLServerDBComponent implements DBComponent {
         return listaResultados;
     }
 
-    @Override
+        @Override
     public boolean eliminar(String queryKey, Map<String, Object> params) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'eliminar'");
+        String sql = queryManager.getQuery(queryKey);
+        if (sql == null) return false;
+
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+            int index = 1;
+            for (Object valor : params.values()) {
+                ps.setObject(index++, valor);
+            }
+            int filasAfectadas = ps.executeUpdate();
+            return filasAfectadas > 0;
+        } catch (SQLException e) {
+            System.err.println("Error al ejecutar eliminar (" + queryKey + "): " + e.getMessage());
+            return false;
+        }
     }
 }
