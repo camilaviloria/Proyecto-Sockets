@@ -11,5 +11,6 @@
   "insertar_like": "INSERT INTO likes (usuario_id, publicacion_id) VALUES (?, ?)",
   "contar_likes_publicacion": "SELECT COUNT(*) AS total FROM likes WHERE publicacion_id = ?",
   "contar_comentarios_publicacion": "SELECT COUNT(*) AS total FROM comentario WHERE publicacion_id = ?",
-  "enviar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)"
+  "enviar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)",
+  "insertar_comentario": "INSERT INTO comentario (usuario_id, publicacion_id, texto) VALUES (?, ?, ?)"
 }

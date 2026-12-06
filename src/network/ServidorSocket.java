@@ -1,7 +1,7 @@
 package network;
 
 import db.DBComponent;
-import db.PostgresDBComponent; // Puedes cambiar a SQLServerDBComponent sin tocar nada más
+import db.SQLServerDBComponent; // Puedes cambiar a SQLServerDBComponent sin tocar nada más
 import service.RedSocialService;
 
 import java.io.BufferedReader;
@@ -14,7 +14,7 @@ public class ServidorSocket {
     private static final int PUERTO = 5050;
 
     public static void main(String[] args) {
-        DBComponent db = new PostgresDBComponent();
+        DBComponent db = new SQLServerDBComponent();
         db.conectar();
 
         RedSocialService service = new RedSocialService(db);
