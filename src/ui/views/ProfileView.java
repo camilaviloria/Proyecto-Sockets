@@ -10,7 +10,9 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 import modelo.Publicacion;
@@ -42,7 +44,7 @@ public class ProfileView extends JPanel {
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
                 new EmptyBorder(20, 22, 20, 22)
         ));
-        headerCard.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH + 80, 150));
+        headerCard.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH + 80, 180));
         headerCard.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         listaMisPosts = new JPanel();
@@ -68,7 +70,7 @@ public class ProfileView extends JPanel {
 
         if (u == null) {
             headerCard.add(UIUtils.crearEtiquetaCentrada(
-                    "No hay sesión activa.",
+                    "No hay sesion activa.",
                     InstaTheme.FONT_BODY,
                     InstaTheme.TEXT_SECONDARY
             ), BorderLayout.CENTER);
@@ -95,8 +97,13 @@ public class ProfileView extends JPanel {
         lblRol.setFont(InstaTheme.FONT_SMALL);
         lblRol.setForeground(InstaTheme.ACCENT_BLUE);
 
+        // NUEVO: Boton para editar la biografia
+        JButton btnEditarBio = UIUtils.crearBotonAccionSuave("Editar Bio", InstaTheme.ACCENT_BLUE);
+        btnEditarBio.addActionListener(e -> editarBiografia(u));
+
         filaNombre.add(lblUser);
         filaNombre.add(lblRol);
+        filaNombre.add(btnEditarBio);
 
         JLabel lblEmail = new JLabel("Correo: " + (u.getEmail() != null ? u.getEmail() : "-"));
         lblEmail.setFont(InstaTheme.FONT_SMALL);
@@ -105,7 +112,7 @@ public class ProfileView extends JPanel {
 
         String bioTexto = (u.getBiografia() != null && !u.getBiografia().isBlank())
                 ? u.getBiografia()
-                : "Sin biografía registrada";
+                : "Sin biografia registrada";
         JLabel lblBio = new JLabel("Bio: " + bioTexto);
         lblBio.setFont(InstaTheme.FONT_BODY);
         lblBio.setForeground(InstaTheme.TEXT_PRIMARY);
@@ -119,6 +126,7 @@ public class ProfileView extends JPanel {
 
         headerCard.add(info, BorderLayout.CENTER);
 
+        // Cargar las publicaciones del usuario
         controller.ejecutarAsync(
                 () -> controller.obtenerFeed(50, 0),
                 res -> {
@@ -142,7 +150,7 @@ public class ProfileView extends JPanel {
 
                     if (propias.isEmpty()) {
                         JLabel vacio = UIUtils.crearEtiquetaCentrada(
-                                "Aún no has creado publicaciones.",
+                                "Aun no has creado publicaciones.",
                                 InstaTheme.FONT_SMALL,
                                 InstaTheme.TEXT_MUTED
                         );
@@ -164,5 +172,35 @@ public class ProfileView extends JPanel {
 
         headerCard.revalidate();
         headerCard.repaint();
+    }
+
+    // NUEVO METODO: Dialogo para editar la biografia
+           private void editarBiografia(Usuario u) {
+        String nuevaBio = JOptionPane.showInputDialog(
+                this,
+                "Escribe tu nueva biografia:",
+                u.getBiografia() != null ? u.getBiografia() : ""
+        );
+
+        if (nuevaBio != null && !nuevaBio.trim().isEmpty()) {
+            // AQUÍ ESTÁ LA CORRECCIÓN: Ponemos <Void> antes de ejecutarAsync
+            controller.<Void>ejecutarAsync(
+                    () -> controller.actualizarBiografia(u.getUsername(), nuevaBio.trim()),
+                    res -> {
+                        if (res.isExito()) {
+                            u.setBiografia(nuevaBio.trim());
+                            JOptionPane.showMessageDialog(this, "Biografia actualizada con exito.");
+                            refrescarPerfil();
+                        } else {
+                            JOptionPane.showMessageDialog(
+                                    this,
+                                    "Error: " + res.getMensaje(),
+                                    "Error al actualizar",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+                        }
+                    }
+            );
+        }
     }
 }

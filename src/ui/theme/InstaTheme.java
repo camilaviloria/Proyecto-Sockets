@@ -23,7 +23,7 @@ public final class InstaTheme {
     public static final Color SUCCESS_GREEN = new Color(0x1E, 0x8E, 0x3E);
     public static final Color ERROR_RED = new Color(0xD9, 0x30, 0x25);
 
-    // TipografÃ­a
+    // Tipografía
     public static final Font FONT_BRAND = new Font("SansSerif", Font.BOLD | Font.ITALIC, 24);
     public static final Font FONT_TITLE = new Font("SansSerif", Font.BOLD, 18);
     public static final Font FONT_SUBTITLE = new Font("SansSerif", Font.BOLD, 14);

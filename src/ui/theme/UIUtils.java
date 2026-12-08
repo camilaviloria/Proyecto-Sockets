@@ -110,8 +110,7 @@ public final class UIUtils {
         field.setCaretColor(InstaTheme.TEXT_PRIMARY);
         field.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(8, 10, 8, 10)
-        ));
+                new EmptyBorder(8, 10, 8, 10)));
         field.setToolTipText(placeholder);
         return field;
     }
@@ -129,12 +128,14 @@ public final class UIUtils {
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                if (btn.isEnabled()) btn.setBackground(InstaTheme.ACCENT_BLUE_HOVER);
+                if (btn.isEnabled())
+                    btn.setBackground(InstaTheme.ACCENT_BLUE_HOVER);
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                if (btn.isEnabled()) btn.setBackground(InstaTheme.ACCENT_BLUE);
+                if (btn.isEnabled())
+                    btn.setBackground(InstaTheme.ACCENT_BLUE);
             }
         });
         return btn;
@@ -150,17 +151,18 @@ public final class UIUtils {
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(7, 12, 7, 12)
-        ));
+                new EmptyBorder(7, 12, 7, 12)));
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                if (btn.isEnabled()) btn.setBackground(InstaTheme.BG_HOVER);
+                if (btn.isEnabled())
+                    btn.setBackground(InstaTheme.BG_HOVER);
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                if (btn.isEnabled()) btn.setBackground(InstaTheme.BG_CARD);
+                if (btn.isEnabled())
+                    btn.setBackground(InstaTheme.BG_CARD);
             }
         });
         return btn;
@@ -198,8 +200,8 @@ public final class UIUtils {
             case 4:
                 return TipoPublicacion.PUBLICACIONES_COLABORATIVAS;
             default:
-                return "PublicaciÃ³n #" + tipoId;
-        } //[cite: 10]
+                return "Publicación #" + tipoId;
+        } // [cite: 10]
     }
 
     public static String nombreTipoUsuario(int tipoUsuarioId) {
@@ -212,7 +214,7 @@ public final class UIUtils {
                 return TipoU.USUARIO_EMPRESARIAL;
             default:
                 return "Tipo #" + tipoUsuarioId;
-        } //[cite: 11]
+        } // [cite: 11]
     }
 
     public static String formatearFecha(LocalDateTime fecha) {
@@ -243,13 +245,14 @@ public final class UIUtils {
     }
 
     private static BufferedImage convertirABuffered(Image img) {
-        if (img == null) return null;
-        if (img instanceof BufferedImage) return (BufferedImage) img;
+        if (img == null)
+            return null;
+        if (img instanceof BufferedImage)
+            return (BufferedImage) img;
         BufferedImage buffered = new BufferedImage(
                 Math.max(1, img.getWidth(null)),
                 Math.max(1, img.getHeight(null)),
-                BufferedImage.TYPE_INT_ARGB
-        );
+                BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = buffered.createGraphics();
         g2.drawImage(img, 0, 0, null);
         g2.dispose();

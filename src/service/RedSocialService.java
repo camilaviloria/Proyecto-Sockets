@@ -1,6 +1,7 @@
 package service;
 import db.DBComponent;
 import modelo.Contador;
+import modelo.Mensaje;
 import modelo.Publicacion;
 import modelo.Usuario;
 import java.util.HashMap;
@@ -130,6 +131,15 @@ public class RedSocialService {
         }
     }
 
+    // NUEVO MÉTODO
+    public List<Mensaje> obtenerMensajes(int emisorId, int receptorId) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("emisor1", emisorId);
+        params.put("receptor1", receptorId);
+        params.put("emisor2", receptorId);
+        params.put("receptor2", emisorId);
+        return db.buscarTodos("obtener_mensajes", params, Mensaje.class);
+    }   
     public void darLike(int usuarioId, int publicacionId) {
         System.out.println("\n--- INICIANDO TRANSACCION: DAR LIKE ---");
         db.beginTransaction();
@@ -159,6 +169,19 @@ public class RedSocialService {
         params.put("publicacion_id", publicacionId);
         Contador resultado = db.buscarUno("contar_likes_publicacion", params, Contador.class);
         return (resultado != null) ? resultado.getTotal() : 0;
+    }
+    public void actualizarBiografia(String username, String biografia) {
+        db.beginTransaction();
+        try {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("biografia", biografia);
+            params.put("username", username);
+            if (!db.insertar("actualizar_biografia", params)) throw new Exception("Error al actualizar.");
+            db.commit();
+        } catch (Exception e) {
+            db.rollback();
+            System.err.println("Error al actualizar biografia: " + e.getMessage());
+        }
     }
 
     public void comentarPublicacion(int usuarioId, int publicacionId, String texto) {

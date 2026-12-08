@@ -1,9 +1,7 @@
 package ui.views;
 
 import client.RedSocialController;
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -83,21 +81,21 @@ public class LoginView extends JPanel {
 
         // --- Tarjeta LOGIN ---
         JPanel panelLoginCard = crearTarjetaBase();
-        JLabel marcaLogin = UIUtils.crearEtiquetaCentrada("InstaSocket", InstaTheme.FONT_BRAND, InstaTheme.TEXT_PRIMARY);
+        JLabel marcaLogin = UIUtils.crearEtiquetaCentrada("InstaSocket", InstaTheme.FONT_BRAND,
+                InstaTheme.TEXT_PRIMARY);
         marcaLogin.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel subLogin = UIUtils.crearEtiquetaCentrada(
                 controller.getSessionManager().getEtiquetaVentana(),
                 InstaTheme.FONT_SMALL,
-                InstaTheme.TEXT_SECONDARY
-        );
+                InstaTheme.TEXT_SECONDARY);
         subLogin.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         txtLoginUser = UIUtils.crearInputEstiloInsta("Nombre de usuario");
         txtLoginPass = new JPasswordField();
         estilizarPassword(txtLoginPass);
 
-        btnLogin = UIUtils.crearBotonPrimario("Iniciar sesiÃ³n");
+        btnLogin = UIUtils.crearBotonPrimario("Iniciar sesión");
         btnLogin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
 
         lblLoginEstado = UIUtils.crearEtiquetaCentrada(" ", InstaTheme.FONT_SMALL, InstaTheme.ERROR_RED);
@@ -109,20 +107,19 @@ public class LoginView extends JPanel {
         panelLoginCard.add(Box.createRigidArea(new Dimension(0, 20)));
         panelLoginCard.add(crearCampoConEtiqueta("Usuario", txtLoginUser));
         panelLoginCard.add(Box.createRigidArea(new Dimension(0, 10)));
-        panelLoginCard.add(crearCampoConEtiqueta("ContraseÃ±a", txtLoginPass));
+        panelLoginCard.add(crearCampoConEtiqueta("Contraseña", txtLoginPass));
         panelLoginCard.add(Box.createRigidArea(new Dimension(0, 16)));
         panelLoginCard.add(btnLogin);
         panelLoginCard.add(Box.createRigidArea(new Dimension(0, 10)));
         panelLoginCard.add(lblLoginEstado);
 
         JPanel panelCambioARegistro = crearTarjetaAlterna(
-                "Â¿No tienes cuenta?",
-                "RegÃ­strate",
+                "¿No tienes cuenta?",
+                "Regístrate",
                 () -> {
                     limpiarMensajes();
                     cardLayout.show(tarjetasAuth, CARD_REGISTER);
-                }
-        );
+                });
 
         JPanel wrapperLogin = new JPanel();
         wrapperLogin.setLayout(new BoxLayout(wrapperLogin, BoxLayout.Y_AXIS));
@@ -136,7 +133,8 @@ public class LoginView extends JPanel {
         JLabel marcaReg = UIUtils.crearEtiquetaCentrada("InstaSocket", InstaTheme.FONT_BRAND, InstaTheme.TEXT_PRIMARY);
         marcaReg.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel subReg = UIUtils.crearEtiquetaCentrada("Crea tu cuenta para interactuar", InstaTheme.FONT_SMALL, InstaTheme.TEXT_SECONDARY);
+        JLabel subReg = UIUtils.crearEtiquetaCentrada("Crea tu cuenta para interactuar", InstaTheme.FONT_SMALL,
+                InstaTheme.TEXT_SECONDARY);
         subReg.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         txtRegUser = UIUtils.crearInputEstiloInsta("Ej: camila_dev");
@@ -144,10 +142,10 @@ public class LoginView extends JPanel {
         txtRegPass = new JPasswordField();
         estilizarPassword(txtRegPass);
 
-        cmbTipoUsuario = new JComboBox<>(new TipoItem[]{
-                new TipoItem(1, "1 Â· " + TipoU.USUARIO_PERSONAL),
-                new TipoItem(2, "2 Â· " + TipoU.USUARIO_INFLUENCER),
-                new TipoItem(3, "3 Â· " + TipoU.USUARIO_EMPRESARIAL)
+        cmbTipoUsuario = new JComboBox<>(new TipoItem[] {
+                new TipoItem(1, "1 · " + TipoU.USUARIO_PERSONAL),
+                new TipoItem(2, "2 · " + TipoU.USUARIO_INFLUENCER),
+                new TipoItem(3, "3 · " + TipoU.USUARIO_EMPRESARIAL)
         });
         cmbTipoUsuario.setFont(InstaTheme.FONT_BODY);
         cmbTipoUsuario.setBackground(InstaTheme.BG_INPUT);
@@ -166,9 +164,9 @@ public class LoginView extends JPanel {
         panelRegCard.add(Box.createRigidArea(new Dimension(0, 16)));
         panelRegCard.add(crearCampoConEtiqueta("Usuario", txtRegUser));
         panelRegCard.add(Box.createRigidArea(new Dimension(0, 8)));
-        panelRegCard.add(crearCampoConEtiqueta("Correo electrÃ³nico", txtRegEmail));
+        panelRegCard.add(crearCampoConEtiqueta("Correo electrónico", txtRegEmail));
         panelRegCard.add(Box.createRigidArea(new Dimension(0, 8)));
-        panelRegCard.add(crearCampoConEtiqueta("ContraseÃ±a", txtRegPass));
+        panelRegCard.add(crearCampoConEtiqueta("Contraseña", txtRegPass));
         panelRegCard.add(Box.createRigidArea(new Dimension(0, 8)));
         panelRegCard.add(crearCampoConEtiqueta("Tipo de cuenta", cmbTipoUsuario));
         panelRegCard.add(Box.createRigidArea(new Dimension(0, 14)));
@@ -177,13 +175,12 @@ public class LoginView extends JPanel {
         panelRegCard.add(lblRegEstado);
 
         JPanel panelCambioALogin = crearTarjetaAlterna(
-                "Â¿Ya tienes cuenta?",
-                "Inicia sesiÃ³n",
+                "¿Ya tienes cuenta?",
+                "Inicia sesión",
                 () -> {
                     limpiarMensajes();
                     cardLayout.show(tarjetasAuth, CARD_LOGIN);
-                }
-        );
+                });
 
         JPanel wrapperReg = new JPanel();
         wrapperReg.setLayout(new BoxLayout(wrapperReg, BoxLayout.Y_AXIS));
@@ -213,8 +210,7 @@ public class LoginView extends JPanel {
         p.setBackground(InstaTheme.BG_CARD);
         p.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(24, 28, 22, 28)
-        ));
+                new EmptyBorder(24, 28, 22, 28)));
         return p;
     }
 
@@ -264,8 +260,7 @@ public class LoginView extends JPanel {
         pass.setCaretColor(InstaTheme.TEXT_PRIMARY);
         pass.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(7, 10, 7, 10)
-        ));
+                new EmptyBorder(7, 10, 7, 10)));
     }
 
     private void intentarLogin() {
@@ -273,7 +268,7 @@ public class LoginView extends JPanel {
         String pass = new String(txtLoginPass.getPassword());
 
         if (user.isEmpty() || pass.isEmpty()) {
-            mostrarErrorLogin("Completa tu usuario y contraseÃ±a.");
+            mostrarErrorLogin("Completa tu usuario y contraseña.");
             return;
         }
 
@@ -292,10 +287,9 @@ public class LoginView extends JPanel {
                             onLoginExitoso.accept(res.getDatos());
                         }
                     } else {
-                        mostrarErrorLogin(res.getMensaje() != null ? res.getMensaje() : "Credenciales invÃ¡lidas.");
+                        mostrarErrorLogin(res.getMensaje() != null ? res.getMensaje() : "Credenciales inválidas.");
                     }
-                }
-        );
+                });
     }
 
     private void intentarRegistro() {
@@ -306,7 +300,7 @@ public class LoginView extends JPanel {
         int tipoId = tipo != null ? tipo.id : 1;
 
         if (user.isEmpty() || email.isEmpty() || pass.isEmpty()) {
-            mostrarErrorRegistro("Completa usuario, correo y contraseÃ±a.");
+            mostrarErrorRegistro("Completa usuario, correo y contraseña.");
             return;
         }
 
@@ -320,7 +314,7 @@ public class LoginView extends JPanel {
                     btnRegistrar.setEnabled(true);
                     if (res.isExito()) {
                         lblRegEstado.setForeground(InstaTheme.SUCCESS_GREEN);
-                        lblRegEstado.setText("Cuenta creada. Ya puedes iniciar sesiÃ³n.");
+                        lblRegEstado.setText("Cuenta creada. Ya puedes iniciar sesión.");
                         txtLoginUser.setText(user);
                         txtLoginPass.setText("");
                         txtRegPass.setText("");
@@ -328,8 +322,7 @@ public class LoginView extends JPanel {
                     } else {
                         mostrarErrorRegistro(res.getMensaje() != null ? res.getMensaje() : "No se pudo registrar.");
                     }
-                }
-        );
+                });
     }
 
     private void mostrarErrorLogin(String msg) {

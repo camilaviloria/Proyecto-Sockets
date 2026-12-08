@@ -4,13 +4,15 @@
   "obtener_usuario_por_username": "SELECT id, tipo_usuario_id, username, email, biografia FROM usuario WHERE username = ?",
   "obtener_usuario_por_id": "SELECT id, tipo_usuario_id, username, email, biografia FROM usuario WHERE id = ?",
   "login_usuario": "SELECT id, tipo_usuario_id, username, email, biografia FROM usuario WHERE username = ? AND password_hash = ?",
+  "actualizar_biografia": "UPDATE usuario SET biografia = ? WHERE username = ?",
   "insertar_publicacion": "INSERT INTO publicacion (usuario_id, tipo_publicacion_id, url_contenido, caption, ubicacion) VALUES (?, ?, ?, ?, ?)",
   "obtener_publicacion_por_id": "SELECT id, usuario_id, tipo_publicacion_id, url_contenido, caption, ubicacion FROM publicacion WHERE id = ?",
   "obtener_feed": "SELECT id, usuario_id, tipo_publicacion_id, url_contenido, caption, ubicacion FROM publicacion ORDER BY id DESC LIMIT ? OFFSET ?",
   "eliminar_publicacion": "DELETE FROM publicacion WHERE id = ? AND usuario_id = ?",
   "insertar_like": "INSERT INTO likes (usuario_id, publicacion_id) VALUES (?, ?)",
   "contar_likes_publicacion": "SELECT COUNT(*) AS total FROM likes WHERE publicacion_id = ?",
+  "insertar_comentario": "INSERT INTO comentario (usuario_id, publicacion_id, texto) VALUES (?, ?, ?)",
   "contar_comentarios_publicacion": "SELECT COUNT(*) AS total FROM comentario WHERE publicacion_id = ?",
-  "enviar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)",
-  "insertar_comentario": "INSERT INTO comentario (usuario_id, publicacion_id, texto) VALUES (?, ?, ?)"
+  "insertar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)",
+  "obtener_mensajes1": "SELECT * FROM mensaje WHERE (emisor_id = ? AND receptor_id = ?) OR (emisor_id = ? AND receptor_id = ?) ORDER BY fecha_envio ASC"
 }

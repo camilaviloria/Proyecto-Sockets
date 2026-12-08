@@ -166,6 +166,16 @@ public class DirectMessagesView extends JPanel {
         setBorder(new EmptyBorder(16, 20, 16, 20));
         add(marcoPrincipal, BorderLayout.CENTER);
 
+        // =====================================================================
+        // CORRECCIÓN PARA TIEMPO REAL: Escuchar los mensajes que llegan del servidor
+        // =====================================================================
+        controller.setOnNuevoMensajePushRecibido(msj -> {
+            // Si estoy chateando con la persona que me envió el mensaje, refresco la pantalla
+            if (destinatarioActual != null && msj.getEmisorId() == destinatarioActual.getId()) {
+                refrescarMensajes();
+            }
+        });
+
         actualizarEstadoControlesChat();
     }
 

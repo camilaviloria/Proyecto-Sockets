@@ -1,7 +1,7 @@
 package network;
 
 import db.DBComponent;
-import db.SQLServerDBComponent; // Puedes cambiar a SQLServerDBComponent sin tocar nada más
+import db.PostgresDBComponent;
 import service.RedSocialService;
 
 import java.io.BufferedReader;
@@ -9,12 +9,19 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ServidorSocket {
     private static final int PUERTO = 5050;
 
+    // NUEVO: Mapa para guardar a los usuarios conectados en tiempo real.
+    // Clave (Integer): ID del usuario. Valor (PrintWriter): Su canal de escritura.
+    public static final Map<Integer, PrintWriter> clientesOnline = new ConcurrentHashMap<>();
+
     public static void main(String[] args) {
-        DBComponent db = new SQLServerDBComponent();
+        // Cambia a PostgresDBComponent si prefieres PostgreSQL
+        DBComponent db = new PostgresDBComponent(); 
         db.conectar();
 
         RedSocialService service = new RedSocialService(db);
@@ -43,7 +50,10 @@ public class ServidorSocket {
             String lineaJson;
             while ((lineaJson = in.readLine()) != null) {
                 System.out.println("Cliente -> " + lineaJson);
-                String respuestaJson = handler.procesarPeticion(lineaJson);
+                
+                // Le pasamos el 'out' del cliente al handler para que lo registre si es un LOGIN
+                String respuestaJson = handler.procesarPeticion(lineaJson, out);
+                
                 out.println(respuestaJson);
                 System.out.println("Servidor -> " + respuestaJson);
             }
