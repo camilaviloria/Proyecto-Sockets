@@ -1,24 +1,9 @@
 package ui.views;
 
 import client.RedSocialController;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.*;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import modelo.Mensaje;
 import modelo.Usuario;
@@ -40,7 +25,7 @@ public class DirectMessagesView extends JPanel {
     private final JButton btnEnviar;
 
     private Usuario destinatarioActual;
-    private javax.swing.Timer timerChat;
+    private Timer timerChat;
 
     public DirectMessagesView(RedSocialController controller) {
         this.controller = controller;
@@ -93,7 +78,7 @@ public class DirectMessagesView extends JPanel {
             JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
             row.setBackground(isSelected ? InstaTheme.BG_HOVER : InstaTheme.BG_CARD);
             row.add(UIUtils.crearAvatarCircular(value.getUsername(), 32));
-            JLabel lbl = new JLabel("@" + value.getUsername() + " (ID " + value.getId() + ")");
+            JLabel lbl = new JLabel("@" + value.getUsername());
             lbl.setFont(isSelected ? InstaTheme.FONT_BODY_BOLD : InstaTheme.FONT_BODY);
             lbl.setForeground(InstaTheme.TEXT_PRIMARY);
             row.add(lbl);
@@ -163,8 +148,8 @@ public class DirectMessagesView extends JPanel {
         setBorder(new EmptyBorder(16, 20, 16, 20));
         add(marcoPrincipal, BorderLayout.CENTER);
 
-        // TIMER DE ACTUALIZACIÓN DE MENSAJES
-        timerChat = new javax.swing.Timer(3000, e -> {
+        // TIMER DE ACTUALIZACIÓN DE MENSAJES (Cada 3 segundos)
+        timerChat = new Timer(3000, e -> {
             if (destinatarioActual != null) {
                 refrescarMensajesDesdeServidor();
             }
@@ -239,11 +224,12 @@ public class DirectMessagesView extends JPanel {
         if (destinatarioActual == null) return;
         
         int miId = controller.getSessionManager().getUsuarioId();
-controller.<List<Mensaje>>ejecutarAsync(  
-                  () -> controller.obtenerMensajes(miId, destinatarioActual.getId()),
+        
+        // CORRECCIÓN: Agregamos el tipo genérico para evitar errores de compilación
+        controller.<List<Mensaje>>ejecutarAsync(
+                () -> controller.obtenerMensajes(miId, destinatarioActual.getId()),
                 res -> {
                     if (res.isExito() && res.getDatos() != null) {
-                        // Aquí actualizamos la lista de mensajes (ya viene del controlador con historial)
                         refrescarMensajes();
                     }
                 }
@@ -280,7 +266,7 @@ controller.<List<Mensaje>>ejecutarAsync(
 
         panelMensajes.revalidate();
         panelMensajes.repaint();
-        javax.swing.SwingUtilities.invokeLater(() -> {
+        SwingUtilities.invokeLater(() -> {
             scrollMensajes.getVerticalScrollBar().setValue(scrollMensajes.getVerticalScrollBar().getMaximum());
         });
     }
@@ -303,7 +289,7 @@ controller.<List<Mensaje>>ejecutarAsync(
                     btnEnviar.setEnabled(true);
                     if (res.isExito()) {
                         txtMensaje.setText("");
-                        refrescarMensajes();
+                        refrescarMensajesDesdeServidor(); // Recargar desde el servidor
                     } else {
                         JOptionPane.showMessageDialog(this, "No se pudo enviar el mensaje.", "Error", JOptionPane.ERROR_MESSAGE);
                     }

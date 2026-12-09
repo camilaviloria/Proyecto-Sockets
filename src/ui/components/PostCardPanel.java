@@ -226,11 +226,19 @@ public class PostCardPanel extends JPanel {
         comentarioAbierto = !comentarioAbierto;
         commentDrawer.setVisible(comentarioAbierto);
         if (comentarioAbierto) {
-            commentDrawer.refrescarComentarios(controller.getComentariosLocales(publicacion.getId()));
+            // Pedir los comentarios al servidor
+            controller.ejecutarAsync(
+                () -> controller.obtenerComentarios(publicacion.getId()),
+                res -> {
+                    if (res.isExito() && res.getDatos() != null) {
+                        commentDrawer.refrescarComentarios(res.getDatos());
+                    }
+                }
+            );
         }
         revalidate();
         repaint();
-    }
+    } 
 
     private void ejecutarVerEstadisticas() {
         if (!controller.getSessionManager().estaAutenticado()) return;

@@ -1,5 +1,6 @@
 package service;
 import db.DBComponent;
+import modelo.Comentario;
 import modelo.Contador;
 import modelo.Mensaje;
 import modelo.Publicacion;
@@ -208,6 +209,11 @@ public class RedSocialService {
             System.err.println("Error al comentar (ROLLBACK): " + e.getMessage());
         }
     }
+    public List<Comentario> obtenerComentarios(int publicacionId) {
+    Map<String, Object> params = new LinkedHashMap<>();
+    params.put("publicacion_id", publicacionId);
+    return db.buscarTodos("obtener_comentarios_por_publicacion", params, Comentario.class);
+}   
 
     public void enviarMensaje(int emisorId, int receptorId, String contenido) {
         System.out.println("\n--- INICIANDO TRANSACCION: ENVIAR MENSAJE ---");
@@ -233,14 +239,18 @@ public class RedSocialService {
             System.err.println("Error al enviar mensaje (ROLLBACK): " + e.getMessage());
         }
     }
-
-    public Map<String, Object> obtenerEstadisticasPost(int publicacionId, int usuarioId) {
+        public Map<String, Object> obtenerEstadisticasPost(int publicacionId, int usuarioId) {
         System.out.println("\n--- INICIANDO CONSULTA: ESTADISTICAS DE PUBLICACION ---");
+        
         Map<String, Object> paramsUsuario = new LinkedHashMap<>();
         paramsUsuario.put("id", usuarioId);
-        Usuario solicitante = db.buscarUno("obtener_usuario_por_id", paramsUsuario, Usuario.class);
+        
+        // Usamos la clase ResultadoTipoUsuario (sin advertencias)
+        modelo.ResultadoTipoUsuario res = db.buscarUno("obtener_usuario_por_id", paramsUsuario, modelo.ResultadoTipoUsuario.class);
+        
+        int tipoUsuarioId = (res != null) ? res.getTipo_usuario_id() : 0;
 
-        if (solicitante == null || solicitante.getTipoUsuarioId() != 2) {
+        if (tipoUsuarioId != 2) {
             System.err.println("Acceso denegado: el usuario no tiene rol de Creador/Empresa.");
             return null;
         }

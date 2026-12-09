@@ -112,6 +112,10 @@ public class RequestHandler {
                     service.comentarPublicacion(usuarioId, publicacionId, texto);
                     return gson.toJson(Response.ok("Comentario procesado.", null));
                 }
+                case OBTENER_COMENTARIOS: {
+                    int pubId = data.get("publicacion_id").getAsInt();
+                    return gson.toJson(Response.ok(service.obtenerComentarios(pubId)));
+                }
 
                 case ENVIAR_MENSAJE: {
                     int emisor = data.get("emisor_id").getAsInt();
@@ -128,10 +132,10 @@ public class RequestHandler {
                     return gson.toJson(Response.ok("Mensaje enviado.", null));
                 }
                 case OBTENER_MENSAJES: {
-    int emisor = data.get("emisor_id").getAsInt();
-    int receptor = data.get("receptor_id").getAsInt();
-    return gson.toJson(Response.ok(service.obtenerMensajes(emisor, receptor)));
-}
+                    int emisorM = data.get("emisor_id").getAsInt();
+                    int receptorM = data.get("receptor_id").getAsInt();
+                    return gson.toJson(Response.ok(service.obtenerMensajes(emisorM, receptorM)));
+                }
 
                 case VER_ESTADISTICAS_POST: {
                     int publicacionId = data.get("publicacion_id").getAsInt();

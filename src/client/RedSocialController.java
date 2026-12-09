@@ -168,7 +168,9 @@ public class RedSocialController {
 
         Usuario usuario = socketClient.convertirRespuesta(res, Usuario.class);
         if (usuario != null) {
-            registrarUsuarioLocalEnCache(usuario);
+            // Guardar en caché con su ID y su username real
+            usuariosPorId.put(usuario.getId(), usuario);
+            usuariosPorUsername.put(usuario.getUsername().toLowerCase(), usuario);
         }
         return ResultadoOperacion.ok(res.getMensaje(), usuario);
     }
@@ -195,14 +197,21 @@ public class RedSocialController {
             return ResultadoOperacion.error(res.getMensaje());
         }
 
-        List<Publicacion> feed = socketClient.convertirRespuesta(
-                res,
-                new TypeToken<List<Publicacion>>() {}
-        );
-        if (feed == null) {
-            feed = new ArrayList<>();
+        List<Publicacion> feed = socketClient.convertirRespuesta(res, new TypeToken<List<Publicacion>>() {});
+        
+        // NUEVO: Guardar los usuarios en caché para que no salga "usuario_0"
+        if (feed != null) {
+            for (Publicacion p : feed) {
+                if (p.getUsernameAutor() != null && p.getUsuarioId() > 0) {
+                    Usuario autor = new Usuario();
+                    autor.setId(p.getUsuarioId());
+                    autor.setUsername(p.getUsernameAutor());
+                    usuariosPorId.put(p.getUsuarioId(), autor);
+                }
+            }
         }
-        return ResultadoOperacion.ok(res.getMensaje(), feed);
+        
+        return ResultadoOperacion.ok(res.getMensaje(), feed != null ? feed : new ArrayList<>());
     }
 
     public ResultadoOperacion<Publicacion> obtenerPublicacion(int id) {
@@ -309,6 +318,24 @@ public class RedSocialController {
 
         return ResultadoOperacion.ok(res.getMensaje(), nuevo);
     }
+        public ResultadoOperacion<List<Comentario>> obtenerComentarios(int publicacionId) {
+        JsonObject data = new JsonObject();
+        data.addProperty("publicacion_id", publicacionId);
+        
+        Response res = socketClient.enviar(Accion.OBTENER_COMENTARIOS, data);
+        if (!esOk(res)) {
+            return ResultadoOperacion.error(res.getMensaje());
+        }
+
+        List<Comentario> lista = socketClient.convertirRespuesta(res, new TypeToken<List<Comentario>>() {});
+        
+        // Guardar en la caché local
+        if (lista != null) {
+            comentariosPorPublicacion.put(publicacionId, lista);
+        }
+        
+        return ResultadoOperacion.ok(res.getMensaje(), lista != null ? lista : new ArrayList<>());
+    }
 
     public ResultadoOperacion<Mensaje> enviarMensaje(int emisorId, int receptorId, String contenido) {
         JsonObject data = new JsonObject();
@@ -327,7 +354,7 @@ public class RedSocialController {
 
         return ResultadoOperacion.ok(res.getMensaje(), msg);
     }
-        public ResultadoOperacion<List<Mensaje>> obtenerMensajes(int emisor, int receptor) {
+    public ResultadoOperacion<List<Mensaje>> obtenerMensajes(int emisor, int receptor) {
         JsonObject data = new JsonObject();
         data.addProperty("emisor_id", emisor);
         data.addProperty("receptor_id", receptor);
@@ -338,6 +365,13 @@ public class RedSocialController {
         }
 
         List<Mensaje> lista = socketClient.convertirRespuesta(res, new TypeToken<List<Mensaje>>() {});
+        
+        // NUEVO: Guardar los mensajes en el historial local para que se muestren
+        if (lista != null && !lista.isEmpty()) {
+            historialMensajesLocal.clear();
+            historialMensajesLocal.addAll(lista);
+        }
+        
         return ResultadoOperacion.ok(res.getMensaje(), lista != null ? lista : new ArrayList<>());
     }
 

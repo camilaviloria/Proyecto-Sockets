@@ -10,6 +10,8 @@ public class Publicacion {
     private String caption;
     private String ubicacion;
     private LocalDateTime fechaPublicacion;
+    private String usernameAutor;
+
 
     public Publicacion() {
     }
@@ -39,6 +41,10 @@ public class Publicacion {
     public void setId(int id) {
         this.id = id;
     }
+     public String getUsernameAutor() { return usernameAutor; }
+     
+     public void setUsernameAutor(String usernameAutor) { this.usernameAutor = usernameAutor; }
+
 
     public int getUsuarioId() {
         return usuarioId;
