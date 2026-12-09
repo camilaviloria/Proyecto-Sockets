@@ -63,44 +63,10 @@ public class RedSocialController {
     private final Map<String, Usuario> usuariosPorUsername = new ConcurrentHashMap<>();
     private final Map<Integer, List<Comentario>> comentariosPorPublicacion = new ConcurrentHashMap<>();
     private final List<Mensaje> historialMensajesLocal = Collections.synchronizedList(new ArrayList<>());
-    
-    // NUEVO: Callback para avisar a la UI cuando llegue un mensaje Push
-    private Consumer<Mensaje> onNuevoMensajePushRecibido;
 
     public RedSocialController(SocketClient socketClient, SessionManager sessionManager) {
         this.socketClient = socketClient;
         this.sessionManager = sessionManager;
-
-        // NUEVO: Configuramos el socket para escuchar mensajes Push del servidor
-        this.socketClient.setOnMensajeRecibido(json -> {
-            try {
-                Response res = socketClient.getGson().fromJson(json, Response.class);
-                
-                // Si el servidor nos envía un Push de un mensaje nuevo
-                if ("OK".equalsIgnoreCase(res.getStatus()) && res.getResponse() != null) {
-                    
-                    // Verificamos si es un mensaje push (nuestro servidor envía el objeto Mensaje)
-                    Mensaje msj = socketClient.convertirRespuesta(res, Mensaje.class);
-                    
-                    if (msj != null && msj.getEmisorId() > 0) {
-                        // Lo guardamos en el historial local
-                        historialMensajesLocal.add(msj);
-                        
-                        // Avisamos a la UI (DirectMessagesView) que repinte el chat
-                        if (onNuevoMensajePushRecibido != null) {
-                            SwingUtilities.invokeLater(() -> onNuevoMensajePushRecibido.accept(msj));
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                System.err.println("Error procesando mensaje Push: " + e.getMessage());
-            }
-        });
-    }
-
-    // NUEVO: Setter para conectar la vista del chat con este controlador
-    public void setOnNuevoMensajePushRecibido(Consumer<Mensaje> callback) {
-        this.onNuevoMensajePushRecibido = callback;
     }
 
     public SessionManager getSessionManager() {
@@ -156,7 +122,7 @@ public class RedSocialController {
         return resultado;
     }
 
-        public ResultadoOperacion<Usuario> login(String username, String password) {
+    public ResultadoOperacion<Usuario> login(String username, String password) {
         JsonObject data = new JsonObject();
         data.addProperty("username", username);
         data.addProperty("password", password);
@@ -166,19 +132,14 @@ public class RedSocialController {
             return ResultadoOperacion.error(res.getMensaje());
         }
 
-        // 1. Primero creamos la variable 'usuario'
         Usuario usuario = socketClient.convertirRespuesta(res, Usuario.class);
         if (usuario == null) {
             return ResultadoOperacion.error("No se pudo interpretar el usuario recibido.");
         }
         
-        // 2. Ahora que ya existe, la guardamos en sesión y en caché
         sessionManager.iniciarSesion(usuario);
         registrarUsuarioLocalEnCache(usuario);
         
-        // 3. Iniciamos el hilo de escucha para los Push de mensajes
-        socketClient.iniciarEscuchaPush(); 
-
         return ResultadoOperacion.ok(res.getMensaje(), usuario);
     }
 
@@ -193,7 +154,7 @@ public class RedSocialController {
         if (!esOk(res)) {
             return ResultadoOperacion.error(res.getMensaje());
         }
-            return ResultadoOperacion.ok(res.getMensaje(), null);
+        return ResultadoOperacion.ok(res.getMensaje(), null);
     }
 
     public ResultadoOperacion<Usuario> obtenerUsuario(String username) {
@@ -211,7 +172,8 @@ public class RedSocialController {
         }
         return ResultadoOperacion.ok(res.getMensaje(), usuario);
     }
-        public ResultadoOperacion<Void> actualizarBiografia(String username, String biografia) {
+
+    public ResultadoOperacion<Void> actualizarBiografia(String username, String biografia) {
         JsonObject data = new JsonObject();
         data.addProperty("username", username);
         data.addProperty("biografia", biografia);
@@ -365,8 +327,21 @@ public class RedSocialController {
 
         return ResultadoOperacion.ok(res.getMensaje(), msg);
     }
+        public ResultadoOperacion<List<Mensaje>> obtenerMensajes(int emisor, int receptor) {
+        JsonObject data = new JsonObject();
+        data.addProperty("emisor_id", emisor);
+        data.addProperty("receptor_id", receptor);
+        
+        Response res = socketClient.enviar(Accion.OBTENER_MENSAJES, data);
+        if (!esOk(res)) {
+            return ResultadoOperacion.error(res.getMensaje());
+        }
 
-        public ResultadoOperacion<Map<String, Object>> verEstadisticasPost(int publicacionId, int usuarioId) {
+        List<Mensaje> lista = socketClient.convertirRespuesta(res, new TypeToken<List<Mensaje>>() {});
+        return ResultadoOperacion.ok(res.getMensaje(), lista != null ? lista : new ArrayList<>());
+    }
+
+    public ResultadoOperacion<Map<String, Object>> verEstadisticasPost(int publicacionId, int usuarioId) {
         JsonObject data = new JsonObject();
         data.addProperty("publicacion_id", publicacionId);
         data.addProperty("usuario_id", usuarioId);
@@ -382,6 +357,7 @@ public class RedSocialController {
         );
         return ResultadoOperacion.ok(res.getMensaje(), stats != null ? stats : new HashMap<>());
     }
+
     public <T> void ejecutarAsync(
             Callable<ResultadoOperacion<T>> tarea,
             Consumer<ResultadoOperacion<T>> onComplete

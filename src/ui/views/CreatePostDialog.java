@@ -47,12 +47,12 @@ public class CreatePostDialog extends JDialog {
 
         @Override
         public String toString() {
-            return id + " Â· " + nombre;
+            return id + " · " + nombre;
         }
     }
 
     public CreatePostDialog(Frame owner, RedSocialController controller, Runnable onPublicacionCreada) {
-        super(owner, "Crear nueva publicaciÃ³n", true);
+        super(owner, "Crear nueva publicación", true);
         this.controller = controller;
         this.onPublicacionCreada = onPublicacionCreada;
 
@@ -66,9 +66,8 @@ public class CreatePostDialog extends JDialog {
         header.setBackground(InstaTheme.BG_CARD);
         header.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, InstaTheme.BORDER_SUBTLE),
-                new EmptyBorder(12, 16, 12, 16)
-        ));
-        JLabel lblTitulo = new JLabel("Nueva publicaciÃ³n");
+                new EmptyBorder(12, 16, 12, 16)));
+        JLabel lblTitulo = new JLabel("Nueva publicación");
         lblTitulo.setFont(InstaTheme.FONT_SUBTITLE);
         lblTitulo.setForeground(InstaTheme.TEXT_PRIMARY);
         header.add(lblTitulo, BorderLayout.WEST);
@@ -80,7 +79,7 @@ public class CreatePostDialog extends JDialog {
         form.setBackground(InstaTheme.BG_CARD);
         form.setBorder(new EmptyBorder(14, 16, 14, 16));
 
-        cmbTipo = new JComboBox<>(new TipoPostItem[]{
+        cmbTipo = new JComboBox<>(new TipoPostItem[] {
                 new TipoPostItem(1, TipoPublicacion.PUBLICACIONES_INDIVIDUALES),
                 new TipoPostItem(2, TipoPublicacion.REELS),
                 new TipoPostItem(3, TipoPublicacion.HISTORIAS),
@@ -120,7 +119,7 @@ public class CreatePostDialog extends JDialog {
         scrollCaption.setAlignmentX(Component.LEFT_ALIGNMENT);
         scrollCaption.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
 
-        form.add(crearEtiqueta("Tipo de publicaciÃ³n"));
+        form.add(crearEtiqueta("Tipo de publicación"));
         form.add(Box.createRigidArea(new Dimension(0, 4)));
         form.add(cmbTipo);
         form.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -130,12 +129,12 @@ public class CreatePostDialog extends JDialog {
         form.add(filaUrl);
         form.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        form.add(crearEtiqueta("UbicaciÃ³n"));
+        form.add(crearEtiqueta("Ubicación"));
         form.add(Box.createRigidArea(new Dimension(0, 4)));
         form.add(txtUbicacion);
         form.add(Box.createRigidArea(new Dimension(0, 10)));
 
-        form.add(crearEtiqueta("DescripciÃ³n (Caption)"));
+        form.add(crearEtiqueta("Descripción (Caption)"));
         form.add(Box.createRigidArea(new Dimension(0, 4)));
         form.add(scrollCaption);
 
@@ -178,7 +177,7 @@ public class CreatePostDialog extends JDialog {
 
     private void publicar() {
         if (!controller.getSessionManager().estaAutenticado()) {
-            JOptionPane.showMessageDialog(this, "Debes iniciar sesiÃ³n primero.");
+            JOptionPane.showMessageDialog(this, "Debes iniciar sesión primero.");
             return;
         }
 
@@ -191,10 +190,9 @@ public class CreatePostDialog extends JDialog {
         if (url.isEmpty() && caption.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Ingresa una URL/ruta de contenido o una descripciÃ³n.",
+                    "Ingresa una URL/ruta de contenido o una descripción.",
                     "Campos incompletos",
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -213,12 +211,10 @@ public class CreatePostDialog extends JDialog {
                     } else {
                         JOptionPane.showMessageDialog(
                                 this,
-                                res.getMensaje() != null ? res.getMensaje() : "No se pudo crear la publicaciÃ³n.",
+                                res.getMensaje() != null ? res.getMensaje() : "No se pudo crear la publicación.",
                                 "Error",
-                                JOptionPane.ERROR_MESSAGE
-                        );
+                                JOptionPane.ERROR_MESSAGE);
                     }
-                }
-        );
+                });
     }
 }

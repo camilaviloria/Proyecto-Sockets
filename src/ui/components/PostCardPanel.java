@@ -35,11 +35,7 @@ public class PostCardPanel extends JPanel {
     private int totalLikes;
     private boolean comentarioAbierto = false;
 
-    public PostCardPanel(
-            RedSocialController controller,
-            Publicacion publicacion,
-            Runnable onCambioFeed
-    ) {
+    public PostCardPanel(RedSocialController controller, Publicacion publicacion, Runnable onCambioFeed) {
         this.controller = controller;
         this.publicacion = publicacion;
         this.onCambioFeed = onCambioFeed;
@@ -57,7 +53,6 @@ public class PostCardPanel extends JPanel {
                 ? autor.getUsername()
                 : "usuario_" + publicacion.getUsuarioId();
 
-        // 1. Cabecera del post
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
         header.setBorder(new EmptyBorder(10, 12, 10, 12));
@@ -95,10 +90,8 @@ public class PostCardPanel extends JPanel {
 
         add(header);
 
-        // 2. Contenido visual / multimedia
         add(construirBloqueContenido(publicacion));
 
-        // 3. Barra de acciones
         JPanel acciones = new JPanel(new BorderLayout());
         acciones.setOpaque(false);
         acciones.setBorder(new EmptyBorder(8, 10, 4, 10));
@@ -128,7 +121,6 @@ public class PostCardPanel extends JPanel {
 
         add(acciones);
 
-        // 4. Contador de likes y caption
         JPanel cuerpoTexto = new JPanel();
         cuerpoTexto.setLayout(new BoxLayout(cuerpoTexto, BoxLayout.Y_AXIS));
         cuerpoTexto.setOpaque(false);
@@ -141,8 +133,7 @@ public class PostCardPanel extends JPanel {
 
         if (publicacion.getCaption() != null && !publicacion.getCaption().isBlank()) {
             JLabel lblCaption = new JLabel(
-                    "<html><b>" + escaparHtml(usernameAutor) + "</b> "
-                            + escaparHtml(publicacion.getCaption()) + "</html>"
+                    "<html><b>" + escaparHtml(usernameAutor) + "</b> " + escaparHtml(publicacion.getCaption()) + "</html>"
             );
             lblCaption.setFont(InstaTheme.FONT_BODY);
             lblCaption.setForeground(InstaTheme.TEXT_PRIMARY);
@@ -152,8 +143,7 @@ public class PostCardPanel extends JPanel {
 
         add(cuerpoTexto);
 
-        // 5. Cajón colapsable de comentarios
-        commentDrawer = new CommentDrawerPanel(controller, publicacion.getId(), onCambioFeed);
+        commentDrawer = new CommentDrawerPanel(controller, publicacion.getId(), null); // Ya no recarga el feed
         commentDrawer.setVisible(false);
         add(commentDrawer);
 
@@ -169,15 +159,10 @@ public class PostCardPanel extends JPanel {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-
-                    int maxW = getWidth();
-                    int maxH = getHeight();
+                    int maxW = getWidth(), maxH = getHeight();
                     double escala = Math.min((double) maxW / imagen.getWidth(), (double) maxH / imagen.getHeight());
-                    int w = Math.max(1, (int) (imagen.getWidth() * escala));
-                    int h = Math.max(1, (int) (imagen.getHeight() * escala));
-                    int x = (maxW - w) / 2;
-                    int y = (maxH - h) / 2;
-
+                    int w = Math.max(1, (int) (imagen.getWidth() * escala)), h = Math.max(1, (int) (imagen.getHeight() * escala));
+                    int x = (maxW - w) / 2, y = (maxH - h) / 2;
                     g2.setColor(new Color(0x12, 0x12, 0x12));
                     g2.fillRect(0, 0, maxW, maxH);
                     g2.drawImage(imagen, x, y, w, h, null);
@@ -185,29 +170,16 @@ public class PostCardPanel extends JPanel {
                 }
             };
             panelImg.setPreferredSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 320));
-            panelImg.setMinimumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 260));
-            panelImg.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 360));
             return panelImg;
         }
-
-        // Vista limpia cuando url_contenido es una URL descriptiva o texto de prueba
         JPanel placeholder = new JPanel(new BorderLayout(0, 6));
         placeholder.setBackground(new Color(0xF3, 0xF4, 0xF6));
         placeholder.setBorder(new EmptyBorder(24, 18, 24, 18));
-        placeholder.setPreferredSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 160));
-        placeholder.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 190));
-
         JLabel lblTipo = new JLabel(UIUtils.nombreTipoPublicacion(pub.getTipoPublicacionId()).toUpperCase());
         lblTipo.setFont(InstaTheme.FONT_TINY);
         lblTipo.setForeground(InstaTheme.ACCENT_BLUE);
-
-        String urlTexto = (pub.getUrlContenido() != null && !pub.getUrlContenido().isBlank())
-                ? pub.getUrlContenido()
-                : "Sin URL multimedia adjunta";
-        JLabel lblUrl = new JLabel("<html><b>Contenido:</b> " + escaparHtml(urlTexto) + "</html>");
+        JLabel lblUrl = new JLabel("<html><b>Contenido:</b> " + escaparHtml(pub.getUrlContenido()) + "</html>");
         lblUrl.setFont(InstaTheme.FONT_BODY);
-        lblUrl.setForeground(InstaTheme.TEXT_PRIMARY);
-
         placeholder.add(lblTipo, BorderLayout.NORTH);
         placeholder.add(lblUrl, BorderLayout.CENTER);
         return placeholder;
@@ -218,7 +190,8 @@ public class PostCardPanel extends JPanel {
                 () -> controller.contarLikes(publicacion.getId()),
                 res -> {
                     if (res.isExito() && res.getDatos() != null) {
-                        actualizarEtiquetaLikes(res.getDatos());
+                        this.totalLikes = res.getDatos();
+                        actualizarEtiquetaLikes(this.totalLikes);
                     }
                 }
         );
@@ -227,17 +200,21 @@ public class PostCardPanel extends JPanel {
     private void ejecutarDarLike() {
         if (!controller.getSessionManager().estaAutenticado()) return;
         btnLike.setEnabled(false);
-
         int usuarioId = controller.getSessionManager().getUsuarioId();
+        
         controller.ejecutarAsync(
                 () -> controller.darLikeYContar(usuarioId, publicacion.getId()),
                 res -> {
                     btnLike.setEnabled(true);
                     if (res.isExito()) {
                         btnLike.setForeground(InstaTheme.HEART_RED);
-                        if (res.getDatos() != null) {
-                            actualizarEtiquetaLikes(res.getDatos());
+                        // Como el servidor nos devuelve el conteo actualizado, lo usamos directo
+                        if (res.getDatos() != null && res.getDatos() > 0) {
+                            this.totalLikes = res.getDatos();
+                        } else {
+                            this.totalLikes += 1;
                         }
+                        actualizarEtiquetaLikes(this.totalLikes);
                     } else {
                         JOptionPane.showMessageDialog(this, res.getMensaje(), "Like", JOptionPane.WARNING_MESSAGE);
                     }
@@ -258,17 +235,11 @@ public class PostCardPanel extends JPanel {
     private void ejecutarVerEstadisticas() {
         if (!controller.getSessionManager().estaAutenticado()) return;
         int usuarioId = controller.getSessionManager().getUsuarioId();
-
         controller.ejecutarAsync(
                 () -> controller.verEstadisticasPost(publicacion.getId(), usuarioId),
                 res -> {
                     if (!res.isExito() || res.getDatos() == null) {
-                        JOptionPane.showMessageDialog(
-                                this,
-                                res.getMensaje() != null ? res.getMensaje() : "No se pudieron obtener estadísticas.",
-                                "Estadísticas del Post",
-                                JOptionPane.INFORMATION_MESSAGE
-                        );
+                        JOptionPane.showMessageDialog(this, "No tienes permisos o hubo un error.", "Stats", JOptionPane.INFORMATION_MESSAGE);
                         return;
                     }
                     Map<String, Object> stats = (Map<String, Object>) res.getDatos();
@@ -281,14 +252,8 @@ public class PostCardPanel extends JPanel {
     }
 
     private void ejecutarEliminar() {
-        int confirm = JOptionPane.showConfirmDialog(
-                this,
-                "¿Deseas eliminar esta publicación?",
-                "Confirmar eliminación",
-                JOptionPane.YES_NO_OPTION
-        );
+        int confirm = JOptionPane.showConfirmDialog(this, "¿Eliminar publicación?", "Confirmar", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
-
         int usuarioId = controller.getSessionManager().getUsuarioId();
         controller.ejecutarAsync(
                 () -> controller.eliminarPublicacion(publicacion.getId(), usuarioId),
@@ -309,6 +274,6 @@ public class PostCardPanel extends JPanel {
 
     private String escaparHtml(String s) {
         if (s == null) return "";
-        return s.replace("&", "&").replace("<", "<").replace(">", ">");
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

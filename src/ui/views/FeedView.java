@@ -39,7 +39,6 @@ public class FeedView extends JPanel {
         columnaScroll.setBackground(InstaTheme.BG_MAIN);
         columnaScroll.setBorder(new EmptyBorder(18, 12, 24, 12));
 
-        // Cabecera del feed
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setOpaque(false);
         topBar.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 36));
@@ -59,7 +58,6 @@ public class FeedView extends JPanel {
         columnaScroll.add(topBar);
         columnaScroll.add(Box.createRigidArea(new Dimension(0, 14)));
 
-        // Contenedor de tarjetas
         contenedorPosts = new JPanel();
         contenedorPosts.setLayout(new BoxLayout(contenedorPosts, BoxLayout.Y_AXIS));
         contenedorPosts.setOpaque(false);
@@ -68,13 +66,12 @@ public class FeedView extends JPanel {
         columnaScroll.add(contenedorPosts);
         columnaScroll.add(Box.createRigidArea(new Dimension(0, 14)));
 
-        // Pie para cargar m√°s
         JPanel footerFeed = new JPanel(new FlowLayout(FlowLayout.CENTER));
         footerFeed.setOpaque(false);
         footerFeed.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, 46));
         footerFeed.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        btnCargarMas = UIUtils.crearBotonSecundario("Cargar m√°s publicaciones");
+        btnCargarMas = UIUtils.crearBotonSecundario("Cargar m·s publicaciones");
         btnCargarMas.addActionListener(e -> {
             limiteActual += 10;
             cargarFeed();
@@ -83,7 +80,6 @@ public class FeedView extends JPanel {
 
         columnaScroll.add(footerFeed);
 
-        // Wrapper para centrar la columna dentro del scroll
         JPanel centrador = new JPanel(new BorderLayout());
         centrador.setBackground(InstaTheme.BG_MAIN);
         centrador.add(columnaScroll, BorderLayout.CENTER);
@@ -100,31 +96,15 @@ public class FeedView extends JPanel {
                 res -> {
                     btnCargarMas.setEnabled(true);
                     if (!res.isExito() || res.getDatos() == null) {
-                        lblEstadoFeed.setText("Sin conexi√≥n o error al cargar");
+                        lblEstadoFeed.setText("Sin conexiÛn");
                         return;
                     }
 
                     List<Publicacion> publicaciones = res.getDatos();
-                    precargarAutoresDesconocidos(publicaciones, () -> renderizarPublicaciones(publicaciones));
+                    // CORRECCI”N: Solo limpiamos y renderizamos cuando YA tenemos los datos
+                    renderizarPublicaciones(publicaciones);
                 }
         );
-    }
-
-    private void precargarAutoresDesconocidos(List<Publicacion> publicaciones, Runnable alTerminar) {
-        Set<Integer> idsFaltantes = new HashSet<>();
-        for (Publicacion p : publicaciones) {
-            if (p.getUsuarioId() > 0 && controller.buscarUsuarioEnCachePorId(p.getUsuarioId()) == null) {
-                idsFaltantes.add(p.getUsuarioId());
-            }
-        }
-
-        if (idsFaltantes.isEmpty()) {
-            alTerminar.run();
-            return;
-        }
-
-        // Intentamos resolver usernames conocidos si est√°n en cach√© o mediante b√∫squeda si aplica
-        alTerminar.run();
     }
 
     private void renderizarPublicaciones(List<Publicacion> publicaciones) {
@@ -139,7 +119,7 @@ public class FeedView extends JPanel {
             vacioCard.setAlignmentX(Component.CENTER_ALIGNMENT);
 
             JLabel lblVacio = UIUtils.crearEtiquetaCentrada(
-                    "No hay publicaciones todav√≠a. ¬°Crea la primera con '+ Publicar'!",
+                    "No hay publicaciones todavÌa. °Crea la primera con '+ Publicar'!",
                     InstaTheme.FONT_BODY,
                     InstaTheme.TEXT_SECONDARY
             );

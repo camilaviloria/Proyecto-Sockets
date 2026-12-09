@@ -29,12 +29,10 @@ import ui.theme.UIUtils;
 public class DirectMessagesView extends JPanel {
 
     private final RedSocialController controller;
-
     private final DefaultListModel<Usuario> modeloUsuarios;
     private final JList<Usuario> listaUsuarios;
     private final JTextField txtBuscarUsuario;
     private final JButton btnBuscarUsuario;
-
     private final JLabel lblChatHeader;
     private final JPanel panelMensajes;
     private final JScrollPane scrollMensajes;
@@ -42,6 +40,7 @@ public class DirectMessagesView extends JPanel {
     private final JButton btnEnviar;
 
     private Usuario destinatarioActual;
+    private javax.swing.Timer timerChat;
 
     public DirectMessagesView(RedSocialController controller) {
         this.controller = controller;
@@ -53,7 +52,6 @@ public class DirectMessagesView extends JPanel {
         marcoPrincipal.setBackground(InstaTheme.BG_CARD);
         marcoPrincipal.setBorder(BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, false));
 
-        // --- Columna izquierda: contactos / bÃºsqueda ---
         JPanel panelIzquierdo = new JPanel(new BorderLayout(0, 8));
         panelIzquierdo.setBackground(InstaTheme.BG_CARD);
         panelIzquierdo.setPreferredSize(new Dimension(280, 0));
@@ -118,7 +116,6 @@ public class DirectMessagesView extends JPanel {
         panelIzquierdo.add(topIzq, BorderLayout.NORTH);
         panelIzquierdo.add(scrollUsuarios, BorderLayout.CENTER);
 
-        // --- Columna derecha: conversaciÃ³n ---
         JPanel panelDerecho = new JPanel(new BorderLayout());
         panelDerecho.setBackground(InstaTheme.BG_CARD);
 
@@ -166,15 +163,13 @@ public class DirectMessagesView extends JPanel {
         setBorder(new EmptyBorder(16, 20, 16, 20));
         add(marcoPrincipal, BorderLayout.CENTER);
 
-        // =====================================================================
-        // CORRECCIÃ“N PARA TIEMPO REAL: Escuchar los mensajes que llegan del servidor
-        // =====================================================================
-        controller.setOnNuevoMensajePushRecibido(msj -> {
-            // Si estoy chateando con la persona que me enviÃ³ el mensaje, refresco la pantalla
-            if (destinatarioActual != null && msj.getEmisorId() == destinatarioActual.getId()) {
-                refrescarMensajes();
+        // TIMER DE ACTUALIZACIÓN DE MENSAJES
+        timerChat = new javax.swing.Timer(3000, e -> {
+            if (destinatarioActual != null) {
+                refrescarMensajesDesdeServidor();
             }
         });
+        timerChat.start();
 
         actualizarEstadoControlesChat();
     }
@@ -197,16 +192,14 @@ public class DirectMessagesView extends JPanel {
                     break;
                 }
             }
-            refrescarMensajes();
+            refrescarMensajesDesdeServidor();
         }
         actualizarEstadoControlesChat();
     }
 
     private void buscarYAgregarUsuario() {
         String username = txtBuscarUsuario.getText().trim();
-        if (username.isEmpty()) {
-            return;
-        }
+        if (username.isEmpty()) return;
 
         btnBuscarUsuario.setEnabled(false);
         controller.ejecutarAsync(
@@ -214,12 +207,7 @@ public class DirectMessagesView extends JPanel {
                 res -> {
                     btnBuscarUsuario.setEnabled(true);
                     if (!res.isExito() || res.getDatos() == null) {
-                        JOptionPane.showMessageDialog(
-                                this,
-                                res.getMensaje() != null ? res.getMensaje() : "Usuario no encontrado.",
-                                "Buscar usuario",
-                                JOptionPane.INFORMATION_MESSAGE
-                        );
+                        JOptionPane.showMessageDialog(this, "Usuario no encontrado.", "Buscar", JOptionPane.INFORMATION_MESSAGE);
                         return;
                     }
                     Usuario encontrado = res.getDatos();
@@ -241,20 +229,31 @@ public class DirectMessagesView extends JPanel {
         if (usuario == null) {
             lblChatHeader.setText("Selecciona o busca un usuario para chatear");
         } else {
-            lblChatHeader.setText("@" + usuario.getUsername() + " Â· " + UIUtils.nombreTipoUsuario(usuario.getTipoUsuarioId()));
+            lblChatHeader.setText("@" + usuario.getUsername() + " · " + UIUtils.nombreTipoUsuario(usuario.getTipoUsuarioId()));
         }
         actualizarEstadoControlesChat();
-        refrescarMensajes();
+        refrescarMensajesDesdeServidor();
+    }
+
+    private void refrescarMensajesDesdeServidor() {
+        if (destinatarioActual == null) return;
+        
+        int miId = controller.getSessionManager().getUsuarioId();
+controller.<List<Mensaje>>ejecutarAsync(  
+                  () -> controller.obtenerMensajes(miId, destinatarioActual.getId()),
+                res -> {
+                    if (res.isExito() && res.getDatos() != null) {
+                        // Aquí actualizamos la lista de mensajes (ya viene del controlador con historial)
+                        refrescarMensajes();
+                    }
+                }
+        );
     }
 
     public void refrescarMensajes() {
         panelMensajes.removeAll();
         if (destinatarioActual == null) {
-            JLabel vacio = UIUtils.crearEtiquetaCentrada(
-                    "Busca un usuario por username en la izquierda (ej. el segundo usuario) para iniciar un chat.",
-                    InstaTheme.FONT_SMALL,
-                    InstaTheme.TEXT_MUTED
-            );
+            JLabel vacio = UIUtils.crearEtiquetaCentrada("Selecciona un usuario para chatear.", InstaTheme.FONT_SMALL, InstaTheme.TEXT_MUTED);
             vacio.setAlignmentX(Component.CENTER_ALIGNMENT);
             panelMensajes.add(Box.createVerticalGlue());
             panelMensajes.add(vacio);
@@ -264,7 +263,7 @@ public class DirectMessagesView extends JPanel {
             int miId = controller.getSessionManager().getUsuarioId();
 
             if (mensajes.isEmpty()) {
-                JLabel info = new JLabel("AÃºn no hay mensajes en esta conversaciÃ³n. Â¡EnvÃ­a el primero!");
+                JLabel info = new JLabel("Aún no hay mensajes. ¡Envía el primero!");
                 info.setFont(InstaTheme.FONT_SMALL);
                 info.setForeground(InstaTheme.TEXT_MUTED);
                 info.setBorder(new EmptyBorder(8, 8, 8, 8));
@@ -287,13 +286,9 @@ public class DirectMessagesView extends JPanel {
     }
 
     private void enviarMensajeActual() {
-        if (destinatarioActual == null || !controller.getSessionManager().estaAutenticado()) {
-            return;
-        }
+        if (destinatarioActual == null || !controller.getSessionManager().estaAutenticado()) return;
         String contenido = txtMensaje.getText().trim();
-        if (contenido.isEmpty()) {
-            return;
-        }
+        if (contenido.isEmpty()) return;
 
         int emisorId = controller.getSessionManager().getUsuarioId();
         int receptorId = destinatarioActual.getId();
@@ -310,12 +305,7 @@ public class DirectMessagesView extends JPanel {
                         txtMensaje.setText("");
                         refrescarMensajes();
                     } else {
-                        JOptionPane.showMessageDialog(
-                                this,
-                                res.getMensaje() != null ? res.getMensaje() : "No se pudo enviar el mensaje.",
-                                "Error al enviar",
-                                JOptionPane.ERROR_MESSAGE
-                        );
+                        JOptionPane.showMessageDialog(this, "No se pudo enviar el mensaje.", "Error", JOptionPane.ERROR_MESSAGE);
                     }
                 }
         );

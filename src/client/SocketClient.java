@@ -4,8 +4,6 @@ import com.google.gson.*;
 import java.io.*;
 import java.net.Socket;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
-import java.util.function.Consumer;
 import protocolo.*;
 
 public class SocketClient {
@@ -16,12 +14,10 @@ public class SocketClient {
     private final int port;
     private final Gson gson;
     private final Object ioLock = new Object();
-    private boolean operacionEnCurso = false; // CANDADO PARA EVITAR CONFLICTOS
 
     private Socket socket;
     private PrintWriter out;
     private BufferedReader in;
-    private Consumer<String> onMensajeRecibido;
 
     public SocketClient() { this(DEFAULT_HOST, DEFAULT_PORT); }
 
@@ -36,8 +32,6 @@ public class SocketClient {
                 }).create();
     }
 
-    public void setOnMensajeRecibido(Consumer<String> callback) { this.onMensajeRecibido = callback; }
-
     public boolean conectar() {
         synchronized (ioLock) {
             try {
@@ -50,25 +44,10 @@ public class SocketClient {
         }
     }
 
-    public void iniciarEscuchaPush() {
-        new Thread(() -> {
-            try {
-                String linea;
-                while ((linea = in.readLine()) != null) {
-                    // SOLO se activa si NO hay operación en curso y es un Push
-                    if (!operacionEnCurso && linea.contains("NUEVO_MENSAJE_PUSH")) {
-                        if (onMensajeRecibido != null) onMensajeRecibido.accept(linea);
-                    }
-                }
-            } catch (Exception ignored) {}
-        }).start();
-    }
-
     public Response enviar(Accion accion, JsonObject data) {
         synchronized (ioLock) {
             if (!estaConectado() && !conectar()) return Response.error("No conectado.");
             try {
-                operacionEnCurso = true; // Bloquea el escucha
                 Request req = new Request(accion, data != null ? data : new JsonObject());
                 out.println(gson.toJson(req));
                 String jsonRes = in.readLine();
@@ -77,8 +56,6 @@ public class SocketClient {
             } catch (Exception e) {
                 desconectarInterno();
                 return Response.error("Error: " + e.getMessage());
-            } finally {
-                operacionEnCurso = false; // Desbloquea el escucha
             }
         }
     }

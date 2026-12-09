@@ -90,6 +90,7 @@ public class PostgresDBComponent implements DBComponent {
                 ps.setObject(index++, valor);
             }
             ps.executeUpdate();
+            this.conexion.commit();
             return true;
         } catch (SQLException e) {
             System.err.println("Error al ejecutar insertar (" + queryName + "): " + e.getMessage());

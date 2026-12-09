@@ -42,8 +42,7 @@ public class ProfileView extends JPanel {
         headerCard.setBackground(InstaTheme.BG_CARD);
         headerCard.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(20, 22, 20, 22)
-        ));
+                new EmptyBorder(20, 22, 20, 22)));
         headerCard.setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH + 80, 180));
         headerCard.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -72,8 +71,7 @@ public class ProfileView extends JPanel {
             headerCard.add(UIUtils.crearEtiquetaCentrada(
                     "No hay sesion activa.",
                     InstaTheme.FONT_BODY,
-                    InstaTheme.TEXT_SECONDARY
-            ), BorderLayout.CENTER);
+                    InstaTheme.TEXT_SECONDARY), BorderLayout.CENTER);
             revalidate();
             repaint();
             return;
@@ -152,8 +150,7 @@ public class ProfileView extends JPanel {
                         JLabel vacio = UIUtils.crearEtiquetaCentrada(
                                 "Aun no has creado publicaciones.",
                                 InstaTheme.FONT_SMALL,
-                                InstaTheme.TEXT_MUTED
-                        );
+                                InstaTheme.TEXT_MUTED);
                         vacio.setAlignmentX(Component.CENTER_ALIGNMENT);
                         listaMisPosts.add(vacio);
                     } else {
@@ -167,24 +164,21 @@ public class ProfileView extends JPanel {
 
                     listaMisPosts.revalidate();
                     listaMisPosts.repaint();
-                }
-        );
+                });
 
         headerCard.revalidate();
         headerCard.repaint();
     }
 
     // NUEVO METODO: Dialogo para editar la biografia
-           private void editarBiografia(Usuario u) {
+    private void editarBiografia(Usuario u) {
         String nuevaBio = JOptionPane.showInputDialog(
                 this,
                 "Escribe tu nueva biografia:",
-                u.getBiografia() != null ? u.getBiografia() : ""
-        );
+                u.getBiografia() != null ? u.getBiografia() : "");
 
         if (nuevaBio != null && !nuevaBio.trim().isEmpty()) {
-            // AQUÍ ESTÁ LA CORRECCIÓN: Ponemos <Void> antes de ejecutarAsync
-            controller.<Void>ejecutarAsync(
+            controller.ejecutarAsync(
                     () -> controller.actualizarBiografia(u.getUsername(), nuevaBio.trim()),
                     res -> {
                         if (res.isExito()) {
@@ -196,11 +190,9 @@ public class ProfileView extends JPanel {
                                     this,
                                     "Error: " + res.getMensaje(),
                                     "Error al actualizar",
-                                    JOptionPane.ERROR_MESSAGE
-                            );
+                                    JOptionPane.ERROR_MESSAGE);
                         }
-                    }
-            );
+                    });
         }
     }
 }

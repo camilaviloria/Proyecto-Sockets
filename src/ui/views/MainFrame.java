@@ -125,7 +125,7 @@ public class MainFrame extends JFrame {
         navBar.setUsuarioActivo(usuario.getUsername(), usuario.getTipoUsuarioId());
         navBar.marcarSeccionActiva(NavBarPanel.Seccion.FEED);
         navBar.setVisible(true);
-        setTitle(sessionManager.getEtiquetaVentana() + " â€” @" + usuario.getUsername());
+        setTitle(sessionManager.getEtiquetaVentana() + " — @" + usuario.getUsername());
         mostrarVista(VIEW_FEED);
         feedView.cargarFeed();
         messagesView.refrescarContactosYChat();

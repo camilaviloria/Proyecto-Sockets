@@ -171,18 +171,18 @@ public class RedSocialService {
         return (resultado != null) ? resultado.getTotal() : 0;
     }
     public void actualizarBiografia(String username, String biografia) {
-        db.beginTransaction();
-        try {
-            Map<String, Object> params = new LinkedHashMap<>();
-            params.put("biografia", biografia);
-            params.put("username", username);
-            if (!db.insertar("actualizar_biografia", params)) throw new Exception("Error al actualizar.");
-            db.commit();
-        } catch (Exception e) {
-            db.rollback();
-            System.err.println("Error al actualizar biografia: " + e.getMessage());
-        }
+    db.beginTransaction();
+    try {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("biografia", biografia); // El primer ? es la biografía
+        params.put("username", username);   // El segundo ? es el username
+        if (!db.insertar("actualizar_biografia", params)) throw new Exception("Error al actualizar.");
+        db.commit();
+    } catch (Exception e) {
+        db.rollback();
+        System.err.println("Error al actualizar biografia: " + e.getMessage());
     }
+}
 
     public void comentarPublicacion(int usuarioId, int publicacionId, String texto) {
         System.out.println("\n--- INICIANDO TRANSACCION: COMENTAR PUBLICACION ---");
