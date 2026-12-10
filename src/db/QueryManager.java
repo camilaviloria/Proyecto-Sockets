@@ -27,7 +27,7 @@ public class QueryManager {
                 return;
             }
 
-            Reader reader = new InputStreamReader(inputStream); // Creamos un Reader para leer el InputStream que es el archivo JSON
+            Reader reader = new InputStreamReader(inputStream);
             
             this.queries = new Gson().fromJson(reader, new TypeToken<Map<String, String>>(){}.getType());
             

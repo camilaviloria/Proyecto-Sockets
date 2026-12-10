@@ -38,11 +38,12 @@ public class ChatBubblePanel extends JPanel {
         burbuja.setBorder(new EmptyBorder(8, 12, 8, 12));
 
         String contenido = mensaje.getContenido() != null ? mensaje.getContenido() : "";
-        JLabel lblTexto = new JLabel("<html><div style='max-width: 240px;'>" + escaparHtml(contenido) + "</div></html>");
+        JLabel lblTexto = new JLabel(
+                "<html><div style='max-width: 240px;'>" + escaparHtml(contenido) + "</div></html>");
         lblTexto.setFont(InstaTheme.FONT_BODY);
         lblTexto.setForeground(textoColor);
 
-        String estado = mensaje.getEstado() != null ? " Â· " + mensaje.getEstado() : "";
+        String estado = mensaje.getEstado() != null ? " · " + mensaje.getEstado() : "";
         JLabel lblMeta = new JLabel(UIUtils.formatearFecha(mensaje.getFechaEnvio()) + estado);
         lblMeta.setFont(InstaTheme.FONT_TINY);
         lblMeta.setForeground(metaColor);
@@ -54,7 +55,8 @@ public class ChatBubblePanel extends JPanel {
     }
 
     private String escaparHtml(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replace("&", "&").replace("<", "<").replace(">", ">");
     }
 }

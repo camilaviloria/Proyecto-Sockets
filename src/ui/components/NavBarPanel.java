@@ -40,10 +40,9 @@ public class NavBarPanel extends JPanel {
         setPreferredSize(new Dimension(0, InstaTheme.NAVBAR_HEIGHT));
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, InstaTheme.BORDER_SUBTLE),
-                new EmptyBorder(0, 18, 0, 18)
-        ));
+                new EmptyBorder(0, 18, 0, 18)));
 
-        // Izquierda: Marca + indicador de sesiÃ³n de esta ventana
+        // Izquierda: Marca + indicador de sesión de esta ventana
         JPanel izquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         izquierda.setOpaque(false);
 
@@ -56,13 +55,12 @@ public class NavBarPanel extends JPanel {
         lblUsuarioBadge.setForeground(InstaTheme.TEXT_SECONDARY);
         lblUsuarioBadge.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(3, 8, 3, 8)
-        ));
+                new EmptyBorder(3, 8, 3, 8)));
 
         izquierda.add(lblMarca);
         izquierda.add(lblUsuarioBadge);
 
-        // Derecha: NavegaciÃ³n y acciones rÃ¡pidas
+        // Derecha: Navegación y acciones rápidas
         JPanel derecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         derecha.setOpaque(false);
 
@@ -74,22 +72,28 @@ public class NavBarPanel extends JPanel {
         btnSalir = UIUtils.crearBotonAccionSuave("Salir", InstaTheme.ERROR_RED);
 
         btnFeed.addActionListener(e -> {
-            if (onIrFeed != null) onIrFeed.run();
+            if (onIrFeed != null)
+                onIrFeed.run();
         });
         btnCrear.addActionListener(e -> {
-            if (onAbrirCrearPost != null) onAbrirCrearPost.run();
+            if (onAbrirCrearPost != null)
+                onAbrirCrearPost.run();
         });
         btnMensajes.addActionListener(e -> {
-            if (onIrMensajes != null) onIrMensajes.run();
+            if (onIrMensajes != null)
+                onIrMensajes.run();
         });
         btnPerfil.addActionListener(e -> {
-            if (onIrPerfil != null) onIrPerfil.run();
+            if (onIrPerfil != null)
+                onIrPerfil.run();
         });
         btnRefrescar.addActionListener(e -> {
-            if (onRefrescar != null) onRefrescar.run();
+            if (onRefrescar != null)
+                onRefrescar.run();
         });
         btnSalir.addActionListener(e -> {
-            if (onCerrarSesion != null) onCerrarSesion.run();
+            if (onCerrarSesion != null)
+                onCerrarSesion.run();
         });
 
         derecha.add(btnFeed);

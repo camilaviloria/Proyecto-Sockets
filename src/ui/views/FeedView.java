@@ -5,14 +5,13 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 import modelo.Publicacion;
 import ui.components.PostCardPanel;
@@ -25,6 +24,7 @@ public class FeedView extends JPanel {
     private final JPanel contenedorPosts;
     private final JLabel lblEstadoFeed;
     private final JButton btnCargarMas;
+    private final Timer timerAutoRefresh; // NUEVO
 
     private int limiteActual = 15;
 
@@ -85,7 +85,29 @@ public class FeedView extends JPanel {
         centrador.add(columnaScroll, BorderLayout.CENTER);
 
         add(UIUtils.envolverScrollLimpio(centrador), BorderLayout.CENTER);
-    }
+
+        // TIMER DE AUTO-ACTUALIZACIÓN (Cada 4 segundos)
+        // TIMER DE AUTO-ACTUALIZACIÓN (Cada 4 segundos)
+        timerAutoRefresh = new Timer(4000, e -> {
+            if (isShowing()) {
+                // Verificar si alguna tarjeta tiene los comentarios abiertos
+                boolean alguienEscribiendo = false;
+                for (Component c : contenedorPosts.getComponents()) {
+                    if (c instanceof PostCardPanel) {
+                        if (((PostCardPanel) c).estaEscribiendoComentario()) {
+                            alguienEscribiendo = true;
+                            break;
+                        }
+                    }
+                }
+                
+                // Solo recargar si nadie está interactuando
+                if (!alguienEscribiendo) {
+                    cargarFeed();
+                }
+            }
+        });
+        timerAutoRefresh.start();}
 
     public void cargarFeed() {
         lblEstadoFeed.setText("Actualizando...");
@@ -101,7 +123,6 @@ public class FeedView extends JPanel {
                     }
 
                     List<Publicacion> publicaciones = res.getDatos();
-                    // CORRECCIÓN: Solo limpiamos y renderizamos cuando YA tenemos los datos
                     renderizarPublicaciones(publicaciones);
                 }
         );

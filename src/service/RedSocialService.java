@@ -1,4 +1,5 @@
 package service;
+
 import db.DBComponent;
 import modelo.Comentario;
 import modelo.Contador;
@@ -132,7 +133,7 @@ public class RedSocialService {
         }
     }
 
-    // NUEVO MÃ‰TODO
+    // NUEVO MÉTODO
     public List<Mensaje> obtenerMensajes(int emisorId, int receptorId) {
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("emisor1", emisorId);
@@ -140,7 +141,8 @@ public class RedSocialService {
         params.put("emisor2", receptorId);
         params.put("receptor2", emisorId);
         return db.buscarTodos("obtener_mensajes", params, Mensaje.class);
-    }   
+    }
+
     public void darLike(int usuarioId, int publicacionId) {
         System.out.println("\n--- INICIANDO TRANSACCION: DAR LIKE ---");
         db.beginTransaction();
@@ -171,19 +173,21 @@ public class RedSocialService {
         Contador resultado = db.buscarUno("contar_likes_publicacion", params, Contador.class);
         return (resultado != null) ? resultado.getTotal() : 0;
     }
+
     public void actualizarBiografia(String username, String biografia) {
-    db.beginTransaction();
-    try {
-        Map<String, Object> params = new LinkedHashMap<>();
-        params.put("biografia", biografia); // El primer ? es la biografÃ­a
-        params.put("username", username);   // El segundo ? es el username
-        if (!db.insertar("actualizar_biografia", params)) throw new Exception("Error al actualizar.");
-        db.commit();
-    } catch (Exception e) {
-        db.rollback();
-        System.err.println("Error al actualizar biografia: " + e.getMessage());
+        db.beginTransaction();
+        try {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("biografia", biografia); // El primer ? es la biografía
+            params.put("username", username); // El segundo ? es el username
+            if (!db.insertar("actualizar_biografia", params))
+                throw new Exception("Error al actualizar.");
+            db.commit();
+        } catch (Exception e) {
+            db.rollback();
+            System.err.println("Error al actualizar biografia: " + e.getMessage());
+        }
     }
-}
 
     public void comentarPublicacion(int usuarioId, int publicacionId, String texto) {
         System.out.println("\n--- INICIANDO TRANSACCION: COMENTAR PUBLICACION ---");
@@ -209,11 +213,12 @@ public class RedSocialService {
             System.err.println("Error al comentar (ROLLBACK): " + e.getMessage());
         }
     }
+
     public List<Comentario> obtenerComentarios(int publicacionId) {
-    Map<String, Object> params = new LinkedHashMap<>();
-    params.put("publicacion_id", publicacionId);
-    return db.buscarTodos("obtener_comentarios_por_publicacion", params, Comentario.class);
-}   
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("publicacion_id", publicacionId);
+        return db.buscarTodos("obtener_comentarios_por_publicacion", params, Comentario.class);
+    }
 
     public void enviarMensaje(int emisorId, int receptorId, String contenido) {
         System.out.println("\n--- INICIANDO TRANSACCION: ENVIAR MENSAJE ---");
@@ -239,15 +244,17 @@ public class RedSocialService {
             System.err.println("Error al enviar mensaje (ROLLBACK): " + e.getMessage());
         }
     }
-        public Map<String, Object> obtenerEstadisticasPost(int publicacionId, int usuarioId) {
+
+    public Map<String, Object> obtenerEstadisticasPost(int publicacionId, int usuarioId) {
         System.out.println("\n--- INICIANDO CONSULTA: ESTADISTICAS DE PUBLICACION ---");
-        
+
         Map<String, Object> paramsUsuario = new LinkedHashMap<>();
         paramsUsuario.put("id", usuarioId);
-        
+
         // Usamos la clase ResultadoTipoUsuario (sin advertencias)
-        modelo.ResultadoTipoUsuario res = db.buscarUno("obtener_usuario_por_id", paramsUsuario, modelo.ResultadoTipoUsuario.class);
-        
+        modelo.ResultadoTipoUsuario res = db.buscarUno("obtener_usuario_por_id", paramsUsuario,
+                modelo.ResultadoTipoUsuario.class);
+
         int tipoUsuarioId = (res != null) ? res.getTipo_usuario_id() : 0;
 
         if (tipoUsuarioId != 2) {

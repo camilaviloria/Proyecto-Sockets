@@ -44,13 +44,12 @@ public class PostCardPanel extends JPanel {
         setBackground(InstaTheme.BG_CARD);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(InstaTheme.BORDER_SUBTLE, 1, true),
-                new EmptyBorder(0, 0, 6, 0)
-        ));
+                new EmptyBorder(0, 0, 6, 0)));
         setMaximumSize(new Dimension(InstaTheme.FEED_COLUMN_WIDTH, Integer.MAX_VALUE));
 
-        Usuario autor = controller.buscarUsuarioEnCachePorId(publicacion.getUsuarioId());
-        String usernameAutor = (autor != null && autor.getUsername() != null)
-                ? autor.getUsername()
+        // CORRECCIÓN: Usamos el usernameAutor que viene directo de la BD
+        String usernameAutor = (publicacion.getUsernameAutor() != null)
+                ? publicacion.getUsernameAutor()
                 : "usuario_" + publicacion.getUsuarioId();
 
         JPanel header = new JPanel(new BorderLayout());
@@ -71,7 +70,7 @@ public class PostCardPanel extends JPanel {
 
         String sub = UIUtils.nombreTipoPublicacion(publicacion.getTipoPublicacionId());
         if (publicacion.getUbicacion() != null && !publicacion.getUbicacion().isBlank()) {
-            sub += " Â· " + publicacion.getUbicacion();
+            sub += " · " + publicacion.getUbicacion();
         }
         JLabel lblSub = new JLabel(sub);
         lblSub.setFont(InstaTheme.FONT_TINY);
@@ -89,7 +88,6 @@ public class PostCardPanel extends JPanel {
         header.add(lblFecha, BorderLayout.EAST);
 
         add(header);
-
         add(construirBloqueContenido(publicacion));
 
         JPanel acciones = new JPanel(new BorderLayout());
@@ -99,9 +97,9 @@ public class PostCardPanel extends JPanel {
         JPanel izqAcciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         izqAcciones.setOpaque(false);
 
-        btnLike = UIUtils.crearBotonAccionSuave("â™¥ Me gusta", InstaTheme.TEXT_PRIMARY);
-        JButton btnComentar = UIUtils.crearBotonAccionSuave("ðŸ’¬ Comentar", InstaTheme.TEXT_PRIMARY);
-        JButton btnStats = UIUtils.crearBotonAccionSuave("ðŸ“Š Stats", InstaTheme.TEXT_SECONDARY);
+        btnLike = UIUtils.crearBotonAccionSuave("Me gusta", InstaTheme.TEXT_PRIMARY);
+        JButton btnComentar = UIUtils.crearBotonAccionSuave("Comentar", InstaTheme.TEXT_PRIMARY);
+        JButton btnStats = UIUtils.crearBotonAccionSuave("Stats", InstaTheme.TEXT_SECONDARY);
 
         btnLike.addActionListener(e -> ejecutarDarLike());
         btnComentar.addActionListener(e -> alternarComentarios());
@@ -133,8 +131,8 @@ public class PostCardPanel extends JPanel {
 
         if (publicacion.getCaption() != null && !publicacion.getCaption().isBlank()) {
             JLabel lblCaption = new JLabel(
-                    "<html><b>" + escaparHtml(usernameAutor) + "</b> " + escaparHtml(publicacion.getCaption()) + "</html>"
-            );
+                    "<html><b>" + escaparHtml(usernameAutor) + "</b> " + escaparHtml(publicacion.getCaption())
+                            + "</html>");
             lblCaption.setFont(InstaTheme.FONT_BODY);
             lblCaption.setForeground(InstaTheme.TEXT_PRIMARY);
             lblCaption.setBorder(new EmptyBorder(4, 0, 0, 0));
@@ -143,7 +141,7 @@ public class PostCardPanel extends JPanel {
 
         add(cuerpoTexto);
 
-        commentDrawer = new CommentDrawerPanel(controller, publicacion.getId(), null); // Ya no recarga el feed
+        commentDrawer = new CommentDrawerPanel(controller, publicacion.getId(), null);
         commentDrawer.setVisible(false);
         add(commentDrawer);
 
@@ -161,7 +159,8 @@ public class PostCardPanel extends JPanel {
                     g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                     int maxW = getWidth(), maxH = getHeight();
                     double escala = Math.min((double) maxW / imagen.getWidth(), (double) maxH / imagen.getHeight());
-                    int w = Math.max(1, (int) (imagen.getWidth() * escala)), h = Math.max(1, (int) (imagen.getHeight() * escala));
+                    int w = Math.max(1, (int) (imagen.getWidth() * escala)),
+                            h = Math.max(1, (int) (imagen.getHeight() * escala));
                     int x = (maxW - w) / 2, y = (maxH - h) / 2;
                     g2.setColor(new Color(0x12, 0x12, 0x12));
                     g2.fillRect(0, 0, maxW, maxH);
@@ -193,33 +192,35 @@ public class PostCardPanel extends JPanel {
                         this.totalLikes = res.getDatos();
                         actualizarEtiquetaLikes(this.totalLikes);
                     }
-                }
-        );
+                });
     }
 
     private void ejecutarDarLike() {
-        if (!controller.getSessionManager().estaAutenticado()) return;
+        if (!controller.getSessionManager().estaAutenticado())
+            return;
         btnLike.setEnabled(false);
         int usuarioId = controller.getSessionManager().getUsuarioId();
-        
+
         controller.ejecutarAsync(
                 () -> controller.darLikeYContar(usuarioId, publicacion.getId()),
                 res -> {
                     btnLike.setEnabled(true);
                     if (res.isExito()) {
                         btnLike.setForeground(InstaTheme.HEART_RED);
-                        // Como el servidor nos devuelve el conteo actualizado, lo usamos directo
                         if (res.getDatos() != null && res.getDatos() > 0) {
                             this.totalLikes = res.getDatos();
                         } else {
                             this.totalLikes += 1;
                         }
                         actualizarEtiquetaLikes(this.totalLikes);
+
+                        // Recargar el feed para sincronizar con el otro usuario
+                        if (onCambioFeed != null)
+                            onCambioFeed.run();
                     } else {
                         JOptionPane.showMessageDialog(this, res.getMensaje(), "Like", JOptionPane.WARNING_MESSAGE);
                     }
-                }
-        );
+                });
     }
 
     private void alternarComentarios() {
@@ -228,51 +229,59 @@ public class PostCardPanel extends JPanel {
         if (comentarioAbierto) {
             // Pedir los comentarios al servidor
             controller.ejecutarAsync(
-                () -> controller.obtenerComentarios(publicacion.getId()),
-                res -> {
-                    if (res.isExito() && res.getDatos() != null) {
-                        commentDrawer.refrescarComentarios(res.getDatos());
-                    }
-                }
-            );
+                    () -> controller.obtenerComentarios(publicacion.getId()),
+                    res -> {
+                        if (res.isExito() && res.getDatos() != null) {
+                            commentDrawer.refrescarComentarios(res.getDatos());
+                        }
+                    });
         }
         revalidate();
         repaint();
-    } 
+    }
+
+    // NUEVO MÉTODO: Para que el Timer del Feed no interrumpa mientras se escribe
+    public boolean estaEscribiendoComentario() {
+        return comentarioAbierto;
+    }
 
     private void ejecutarVerEstadisticas() {
-        if (!controller.getSessionManager().estaAutenticado()) return;
+        if (!controller.getSessionManager().estaAutenticado())
+            return;
         int usuarioId = controller.getSessionManager().getUsuarioId();
         controller.ejecutarAsync(
                 () -> controller.verEstadisticasPost(publicacion.getId(), usuarioId),
                 res -> {
                     if (!res.isExito() || res.getDatos() == null) {
-                        JOptionPane.showMessageDialog(this, "No tienes permisos o hubo un error.", "Stats", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(this, "No tienes permisos o hubo un error.", "Stats",
+                                JOptionPane.INFORMATION_MESSAGE);
                         return;
                     }
                     Map<String, Object> stats = (Map<String, Object>) res.getDatos();
-                    String detalle = "PublicaciÃ³n #" + publicacion.getId()
+                    String detalle = "Publicación #" + publicacion.getId()
                             + "\nTotal de likes: " + stats.getOrDefault("total_likes", 0)
                             + "\nTotal de comentarios: " + stats.getOrDefault("total_comentarios", 0);
-                    JOptionPane.showMessageDialog(this, detalle, "EstadÃ­sticas del Post", JOptionPane.INFORMATION_MESSAGE);
-                }
-        );
+                    JOptionPane.showMessageDialog(this, detalle, "Estadísticas del Post",
+                            JOptionPane.INFORMATION_MESSAGE);
+                });
     }
 
     private void ejecutarEliminar() {
-        int confirm = JOptionPane.showConfirmDialog(this, "Â¿Eliminar publicaciÃ³n?", "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) return;
+        int confirm = JOptionPane.showConfirmDialog(this, "¿Eliminar publicación?", "Confirmar",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION)
+            return;
         int usuarioId = controller.getSessionManager().getUsuarioId();
         controller.ejecutarAsync(
                 () -> controller.eliminarPublicacion(publicacion.getId(), usuarioId),
                 res -> {
                     if (res.isExito()) {
-                        if (onCambioFeed != null) onCambioFeed.run();
+                        if (onCambioFeed != null)
+                            onCambioFeed.run();
                     } else {
                         JOptionPane.showMessageDialog(this, res.getMensaje(), "Error", JOptionPane.ERROR_MESSAGE);
                     }
-                }
-        );
+                });
     }
 
     private void actualizarEtiquetaLikes(int cantidad) {
@@ -281,7 +290,8 @@ public class PostCardPanel extends JPanel {
     }
 
     private String escaparHtml(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

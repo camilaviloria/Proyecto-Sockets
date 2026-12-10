@@ -21,7 +21,7 @@ public class ServidorSocket {
 
     public static void main(String[] args) {
         // Cambia a PostgresDBComponent si prefieres PostgreSQL
-        DBComponent db = new PostgresDBComponent(); 
+        DBComponent db = new PostgresDBComponent();
         db.conectar();
 
         RedSocialService service = new RedSocialService(db);
@@ -44,16 +44,16 @@ public class ServidorSocket {
 
     private static void atenderCliente(Socket cliente, RequestHandler handler) {
         try (
-            BufferedReader in = new BufferedReader(new InputStreamReader(cliente.getInputStream()));
-            PrintWriter out = new PrintWriter(cliente.getOutputStream(), true)
-        ) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(cliente.getInputStream()));
+                PrintWriter out = new PrintWriter(cliente.getOutputStream(), true)) {
             String lineaJson;
             while ((lineaJson = in.readLine()) != null) {
                 System.out.println("Cliente -> " + lineaJson);
-                
-                // Le pasamos el 'out' del cliente al handler para que lo registre si es un LOGIN
+
+                // Le pasamos el 'out' del cliente al handler para que lo registre si es un
+                // LOGIN
                 String respuestaJson = handler.procesarPeticion(lineaJson, out);
-                
+
                 out.println(respuestaJson);
                 System.out.println("Servidor -> " + respuestaJson);
             }

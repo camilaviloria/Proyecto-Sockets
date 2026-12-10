@@ -29,8 +29,7 @@ public class CommentDrawerPanel extends JPanel {
     public CommentDrawerPanel(
             RedSocialController controller,
             int publicacionId,
-            Runnable onComentarioEnviado
-    ) {
+            Runnable onComentarioEnviado) {
         this.controller = controller;
         this.publicacionId = publicacionId;
         this.onComentarioEnviado = onComentarioEnviado;
@@ -39,8 +38,7 @@ public class CommentDrawerPanel extends JPanel {
         setBackground(InstaTheme.BG_CARD);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, InstaTheme.BORDER_SUBTLE),
-                new EmptyBorder(10, 12, 10, 12)
-        ));
+                new EmptyBorder(10, 12, 10, 12)));
 
         listaComentariosPanel = new JPanel();
         listaComentariosPanel.setLayout(new BoxLayout(listaComentariosPanel, BoxLayout.Y_AXIS));
@@ -49,7 +47,7 @@ public class CommentDrawerPanel extends JPanel {
         JPanel barraInput = new JPanel(new BorderLayout(8, 0));
         barraInput.setOpaque(false);
 
-        txtComentario = UIUtils.crearInputEstiloInsta("AÃ±ade un comentario...");
+        txtComentario = UIUtils.crearInputEstiloInsta("Añade un comentario...");
         btnEnviar = UIUtils.crearBotonAccionSuave("Publicar", InstaTheme.ACCENT_BLUE);
 
         Runnable enviarAccion = this::enviarComentario;
@@ -69,7 +67,7 @@ public class CommentDrawerPanel extends JPanel {
         listaComentariosPanel.removeAll();
 
         if (comentarios == null || comentarios.isEmpty()) {
-            JLabel vacio = new JLabel("AÃºn no hay comentarios visibles en esta sesiÃ³n.");
+            JLabel vacio = new JLabel("Aún no hay comentarios visibles en esta sesión.");
             vacio.setFont(InstaTheme.FONT_SMALL);
             vacio.setForeground(InstaTheme.TEXT_MUTED);
             listaComentariosPanel.add(vacio);
@@ -83,8 +81,8 @@ public class CommentDrawerPanel extends JPanel {
                 JLabel item = new JLabel(
                         "<html><b>" + escaparHtml(nombreAutor) + "</b> "
                                 + escaparHtml(c.getTexto())
-                                + " <font color='#8E8E8E'>(" + UIUtils.formatearFecha(c.getFechaComentario()) + ")</font></html>"
-                );
+                                + " <font color='#8E8E8E'>(" + UIUtils.formatearFecha(c.getFechaComentario())
+                                + ")</font></html>");
                 item.setFont(InstaTheme.FONT_SMALL);
                 item.setForeground(InstaTheme.TEXT_PRIMARY);
                 item.setBorder(new EmptyBorder(2, 0, 2, 0));
@@ -124,12 +122,12 @@ public class CommentDrawerPanel extends JPanel {
                             onComentarioEnviado.run();
                         }
                     }
-                }
-        );
+                });
     }
 
     private String escaparHtml(String s) {
-        if (s == null) return "";
+        if (s == null)
+            return "";
         return s.replace("&", "&").replace("<", "<").replace(">", ">");
     }
 }

@@ -8,6 +8,7 @@ public class Comentario {
     private int publicacionId;
     private String texto;
     private LocalDateTime fechaComentario;
+    private String usernameAutor; 
 
     public Comentario() {
     }
@@ -16,14 +17,6 @@ public class Comentario {
         this.usuarioId = usuarioId;
         this.publicacionId = publicacionId;
         this.texto = texto;
-    }
-
-    public Comentario(int id, int usuarioId, int publicacionId, String texto, LocalDateTime fechaComentario) {
-        this.id = id;
-        this.usuarioId = usuarioId;
-        this.publicacionId = publicacionId;
-        this.texto = texto;
-        this.fechaComentario = fechaComentario;
     }
 
     public int getId() {
@@ -66,14 +59,11 @@ public class Comentario {
         this.fechaComentario = fechaComentario;
     }
 
-    @Override
-    public String toString() {
-        return "Comentario{" +
-                "id=" + id +
-                ", usuarioId=" + usuarioId +
-                ", publicacionId=" + publicacionId +
-                ", texto='" + texto + '\'' +
-                ", fechaComentario=" + fechaComentario +
-                '}';
+    public String getUsernameAutor() {
+        return usernameAutor;
+    }
+
+    public void setUsernameAutor(String usernameAutor) {
+        this.usernameAutor = usernameAutor;
     }
 }

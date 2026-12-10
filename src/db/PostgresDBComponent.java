@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 public class PostgresDBComponent implements DBComponent {
-    
+
     private Connection conexion;
     private QueryManager queryManager;
 
@@ -29,9 +29,9 @@ public class PostgresDBComponent implements DBComponent {
             String url = "jdbc:postgresql://localhost:5432/Instagram";
             String usuario = "postgres";
             String password = "13082006";
-            
+
             this.conexion = DriverManager.getConnection(url, usuario, password);
-            this.conexion.setAutoCommit(false); 
+            this.conexion.setAutoCommit(false);
             System.out.println("Conexion exitosa a PostgreSQL.");
         } catch (SQLException e) {
             System.err.println("Error de conexion a la BD: " + e.getMessage());
@@ -53,7 +53,8 @@ public class PostgresDBComponent implements DBComponent {
     @Override
     public void beginTransaction() {
         try {
-            if (conexion != null) conexion.setAutoCommit(false);
+            if (conexion != null)
+                conexion.setAutoCommit(false);
         } catch (SQLException e) {
             System.err.println("Error al iniciar transaccion: " + e.getMessage());
         }
@@ -70,10 +71,12 @@ public class PostgresDBComponent implements DBComponent {
             System.err.println("Error en COMMIT: " + e.getMessage());
         }
     }
+
     @Override
     public void rollback() {
         try {
-            if (conexion != null) conexion.rollback();
+            if (conexion != null)
+                conexion.rollback();
         } catch (SQLException e) {
             System.err.println("Error en ROLLBACK: " + e.getMessage());
         }
@@ -82,7 +85,8 @@ public class PostgresDBComponent implements DBComponent {
     @Override
     public boolean insertar(String queryName, Map<String, Object> parametros) {
         String sql = queryManager.getQuery(queryName);
-        if (sql == null) return false;
+        if (sql == null)
+            return false;
 
         try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             int index = 1;
@@ -110,7 +114,8 @@ public class PostgresDBComponent implements DBComponent {
     @Override
     public <T> List<T> buscarTodos(String queryName, Map<String, Object> parametros, Class<T> clase) {
         String sql = queryManager.getQuery(queryName);
-        if (sql == null) return new ArrayList<>();
+        if (sql == null)
+            return new ArrayList<>();
 
         List<T> listaResultados = new ArrayList<>();
 
@@ -131,7 +136,7 @@ public class PostgresDBComponent implements DBComponent {
                             fila.put(metaData.getColumnLabel(i).toLowerCase(), rs.getObject(i));
                         }
                         listaResultados.add(clase.cast(fila));
-                        continue; 
+                        continue;
                     }
 
                     T objeto = clase.getDeclaredConstructor().newInstance();
@@ -146,12 +151,13 @@ public class PostgresDBComponent implements DBComponent {
 
                             if (nombreCampoNormalizado.equals(nombreColumnaNormalizado)) {
                                 field.setAccessible(true);
-                                
+
                                 if (valorColumna != null) {
-                                    // Conversión segura para tipos de datos
+                                    // Conversi�n segura para tipos de datos
                                     if (field.getType() == int.class || field.getType() == Integer.class) {
                                         field.set(objeto, ((Number) valorColumna).intValue());
-                                    } else if (field.getType() == LocalDateTime.class && valorColumna instanceof Timestamp) {
+                                    } else if (field.getType() == LocalDateTime.class
+                                            && valorColumna instanceof Timestamp) {
                                         field.set(objeto, ((Timestamp) valorColumna).toLocalDateTime());
                                     } else {
                                         field.set(objeto, valorColumna);
@@ -172,10 +178,11 @@ public class PostgresDBComponent implements DBComponent {
         return listaResultados;
     }
 
-        @Override
+    @Override
     public boolean eliminar(String queryKey, Map<String, Object> params) {
         String sql = queryManager.getQuery(queryKey);
-        if (sql == null) return false;
+        if (sql == null)
+            return false;
 
         try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             int index = 1;
@@ -183,7 +190,7 @@ public class PostgresDBComponent implements DBComponent {
                 ps.setObject(index++, valor);
             }
             int filasAfectadas = ps.executeUpdate();
-            return filasAfectadas > 0; // Devuelve true si borró al menos una fila
+            return filasAfectadas > 0;
         } catch (SQLException e) {
             System.err.println("Error al ejecutar eliminar (" + queryKey + "): " + e.getMessage());
             return false;

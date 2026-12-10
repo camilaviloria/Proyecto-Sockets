@@ -12,7 +12,6 @@ public class Publicacion {
     private LocalDateTime fechaPublicacion;
     private String usernameAutor;
 
-
     public Publicacion() {
     }
 
@@ -24,7 +23,7 @@ public class Publicacion {
     }
 
     public Publicacion(int id, int usuarioId, int tipoPublicacionId, String urlContenido,
-                       String caption, String ubicacion, LocalDateTime fechaPublicacion) {
+            String caption, String ubicacion, LocalDateTime fechaPublicacion) {
         this.id = id;
         this.usuarioId = usuarioId;
         this.tipoPublicacionId = tipoPublicacionId;
@@ -41,10 +40,14 @@ public class Publicacion {
     public void setId(int id) {
         this.id = id;
     }
-     public String getUsernameAutor() { return usernameAutor; }
-     
-     public void setUsernameAutor(String usernameAutor) { this.usernameAutor = usernameAutor; }
 
+    public String getUsernameAutor() {
+        return usernameAutor;
+    }
+
+    public void setUsernameAutor(String usernameAutor) {
+        this.usernameAutor = usernameAutor;
+    }
 
     public int getUsuarioId() {
         return usuarioId;

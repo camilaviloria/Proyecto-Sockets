@@ -7,12 +7,12 @@
   "actualizar_biografia": "UPDATE usuario SET biografia = ? WHERE username = ?",
   "insertar_publicacion": "INSERT INTO publicacion (usuario_id, tipo_publicacion_id, url_contenido, caption, ubicacion) VALUES (?, ?, ?, ?, ?)",
   "obtener_publicacion_por_id": "SELECT p.id, p.usuario_id, p.tipo_publicacion_id, p.url_contenido, p.caption, p.ubicacion, p.fecha_publicacion, u.username AS username_autor FROM publicacion p JOIN usuario u ON p.usuario_id = u.id WHERE p.id = ?",
-  "obtener_feed": "SELECT p.id, p.usuario_id, p.tipo_publicacion_id, p.url_contenido, p.caption, p.ubicacion, p.fecha_publicacion, u.username AS username_autor FROM publicacion p JOIN usuario u ON p.usuario_id = u.id ORDER BY p.id DESC LIMIT ? OFFSET ?",  "eliminar_publicacion": "DELETE FROM publicacion WHERE id = ? AND usuario_id = ?",
-  "insertar_like": "INSERT INTO likes (usuario_id, publicacion_id) VALUES (?, ?) ON CONFLICT DO NOTHING",  
+  "obtener_feed": "SELECT p.id, p.usuario_id, p.tipo_publicacion_id, p.url_contenido, p.caption, p.ubicacion, p.fecha_publicacion, u.username AS username_autor FROM publicacion p JOIN usuario u ON p.usuario_id = u.id ORDER BY p.id DESC LIMIT ? OFFSET ?",
+  "eliminar_publicacion": "DELETE FROM publicacion WHERE id = ? AND usuario_id = ?",
+  "insertar_like": "INSERT INTO likes (usuario_id, publicacion_id) VALUES (?, ?) ON CONFLICT DO NOTHING",
   "contar_likes_publicacion": "SELECT COUNT(*) AS total FROM likes WHERE publicacion_id = ?",
   "insertar_comentario": "INSERT INTO comentario (usuario_id, publicacion_id, texto) VALUES (?, ?, ?)",
   "contar_comentarios_publicacion": "SELECT COUNT(*) AS total FROM comentario WHERE publicacion_id = ?",
-  "insertar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)",
-  "obtener_mensajes": "SELECT * FROM mensaje WHERE (emisor_id = ? AND receptor_id = ?) OR (emisor_id = ? AND receptor_id = ?) ORDER BY fecha_envio ASC",
-  "obtener_comentarios_por_publicacion": "SELECT c.id, c.usuario_id, c.publicacion_id, c.texto, c.fecha_comentario, u.username AS username_autor FROM comentario c JOIN usuario u ON c.usuario_id = u.id WHERE c.publicacion_id = ? ORDER BY c.fecha_comentario ASC"
+  "obtener_comentarios_por_publicacion": "SELECT c.id, c.usuario_id, c.publicacion_id, c.texto, c.fecha_comentario, u.username AS username_autor FROM comentario c JOIN usuario u ON c.usuario_id = u.id WHERE c.publicacion_id = ? ORDER BY c.fecha_comentario ASC",  "insertar_mensaje": "INSERT INTO mensaje (emisor_id, receptor_id, contenido) VALUES (?, ?, ?)",
+  "obtener_mensajes": "SELECT * FROM mensaje WHERE (emisor_id = ? AND receptor_id = ?) OR (emisor_id = ? AND receptor_id = ?) ORDER BY fecha_envio ASC"
 }

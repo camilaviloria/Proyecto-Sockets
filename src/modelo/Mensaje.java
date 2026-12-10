@@ -21,7 +21,7 @@ public class Mensaje {
     }
 
     public Mensaje(int id, int emisorId, int receptorId, String contenido,
-                   LocalDateTime fechaEnvio, String estado) {
+            LocalDateTime fechaEnvio, String estado) {
         this.id = id;
         this.emisorId = emisorId;
         this.receptorId = receptorId;

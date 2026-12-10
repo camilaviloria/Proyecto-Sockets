@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 public class SQLServerDBComponent implements DBComponent {
-    
+
     private Connection conexion;
     private QueryManager queryManager;
 
@@ -20,13 +20,13 @@ public class SQLServerDBComponent implements DBComponent {
     public void conectar() {
         try {
             String url = "jdbc:sqlserver://localhost:1433;"
-           + "databaseName=Instagram;"
-           + "encrypt=true;"
-           + "trustServerCertificate=true;";
-           String user = "sa";
-           String password = "13082006";
-           this.conexion = DriverManager.getConnection(url, user, password);
-           this.conexion.setAutoCommit(false); 
+                    + "databaseName=Instagram;"
+                    + "encrypt=true;"
+                    + "trustServerCertificate=true;";
+            String user = "sa";
+            String password = "13082006";
+            this.conexion = DriverManager.getConnection(url, user, password);
+            this.conexion.setAutoCommit(false);
             System.out.println("Conexion exitosa a SQL Server.");
         } catch (SQLException e) {
             System.err.println("Error de conexion a SQL Server: " + e.getMessage());
@@ -47,23 +47,36 @@ public class SQLServerDBComponent implements DBComponent {
 
     @Override
     public void beginTransaction() {
-        try { if (conexion != null) conexion.setAutoCommit(false); } catch (SQLException e) {}
+        try {
+            if (conexion != null)
+                conexion.setAutoCommit(false);
+        } catch (SQLException e) {
+        }
     }
 
     @Override
     public void commit() {
-        try { if (conexion != null) conexion.commit(); } catch (SQLException e) {}
+        try {
+            if (conexion != null)
+                conexion.commit();
+        } catch (SQLException e) {
+        }
     }
 
     @Override
     public void rollback() {
-        try { if (conexion != null) conexion.rollback(); } catch (SQLException e) {}
+        try {
+            if (conexion != null)
+                conexion.rollback();
+        } catch (SQLException e) {
+        }
     }
 
     @Override
     public boolean insertar(String queryName, Map<String, Object> parametros) {
         String sql = queryManager.getQuery(queryName);
-        if (sql == null) return false;
+        if (sql == null)
+            return false;
 
         try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             int index = 1;
@@ -81,14 +94,16 @@ public class SQLServerDBComponent implements DBComponent {
     @Override
     public <T> T buscarUno(String queryName, Map<String, Object> parametros, Class<T> clase) {
         List<T> resultados = buscarTodos(queryName, parametros, clase);
-        if (resultados != null && !resultados.isEmpty()) return resultados.get(0);
+        if (resultados != null && !resultados.isEmpty())
+            return resultados.get(0);
         return null;
     }
 
     @Override
     public <T> List<T> buscarTodos(String queryName, Map<String, Object> parametros, Class<T> clase) {
         String sql = queryManager.getQuery(queryName);
-        if (sql == null) return new ArrayList<>();
+        if (sql == null)
+            return new ArrayList<>();
 
         List<T> listaResultados = new ArrayList<>();
 
@@ -115,11 +130,12 @@ public class SQLServerDBComponent implements DBComponent {
 
                             if (nombreCampoNormalizado.equals(nombreColumnaNormalizado)) {
                                 field.setAccessible(true);
-                                
+
                                 if (valorColumna != null) {
                                     if (field.getType() == int.class || field.getType() == Integer.class) {
                                         field.set(objeto, ((Number) valorColumna).intValue());
-                                    } else if (field.getType() == LocalDateTime.class && valorColumna instanceof Timestamp) {
+                                    } else if (field.getType() == LocalDateTime.class
+                                            && valorColumna instanceof Timestamp) {
                                         field.set(objeto, ((Timestamp) valorColumna).toLocalDateTime());
                                     } else {
                                         field.set(objeto, valorColumna);
@@ -138,10 +154,11 @@ public class SQLServerDBComponent implements DBComponent {
         return listaResultados;
     }
 
-        @Override
+    @Override
     public boolean eliminar(String queryKey, Map<String, Object> params) {
         String sql = queryManager.getQuery(queryKey);
-        if (sql == null) return false;
+        if (sql == null)
+            return false;
 
         try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             int index = 1;

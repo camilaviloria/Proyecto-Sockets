@@ -23,7 +23,7 @@ public class Usuario {
     }
 
     public Usuario(int id, int tipoUsuarioId, String username, String email, String passwordHash,
-                   String fotoPerfil, String biografia, LocalDateTime fechaRegistro) {
+            String fotoPerfil, String biografia, LocalDateTime fechaRegistro) {
         this.id = id;
         this.tipoUsuarioId = tipoUsuarioId;
         this.username = username;
